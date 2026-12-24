@@ -1,0 +1,67 @@
+name: Pixel Arena CI
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pixel-arena-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  application:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+      - name: Install backend and verify schema
+        working-directory: backend
+        run: |
+          python -m pip install -r requirements.txt
+          python -m pip check
+          alembic upgrade head
+          alembic check
+      - run: npm ci
+        working-directory: frontend
+      - name: Unit tests and production build
+        if: github.event_name != 'workflow_dispatch'
+        run: |
+          (cd backend && python -m pytest -q)
+          (cd frontend && npm test && npm run build)
+      - name: Full verification including all browsers
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          (cd frontend && npx playwright install --with-deps chromium firefox webkit)
+          python backend/verify.py
+          node frontend/browser/report.mjs
+
+  containers:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+      - name: Install Chromium test tools
+        working-directory: frontend
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+      - name: Compose browser, persistence, restore and image checks
+        run: node frontend/browser/compose.mjs --scan

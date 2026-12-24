@@ -1,0 +1,3 @@
+Run Alembic from backend/ with the virtual environment active.
+Use alembic upgrade head, then alembic check. The initial downgrade drops
+all account tables and data; exercise it only on a disposable database.

@@ -1,0 +1,31 @@
+services:
+  api:
+    build: ./backend
+    environment:
+      PIXEL_ARENA_COOKIE: arena_docker_${ARENA_PORT:-8080}
+      PIXEL_ARENA_ALLOW_SWAGGER: "0"
+      PIXEL_ARENA_DB: /data/pixel-arena.sqlite3
+      PIXEL_ARENA_ORIGIN: http://127.0.0.1:${ARENA_PORT:-8080}
+    volumes:
+      - arena-data:/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/api/health', timeout=2).close()"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 10s
+  web:
+    build: ./frontend
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${ARENA_PORT:-8080}:8080"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/api/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 10s
+volumes:
+  arena-data:

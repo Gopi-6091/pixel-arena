@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Pixel Arena · MVP checks</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        color: #f3f0ff;
+        background:
+          radial-gradient(ellipse at 85% 0, #2c1c4c, transparent 50%) fixed,
+          #110e20;
+        font:
+          16px/1.5 system-ui,
+          sans-serif;
+        color-scheme: dark;
+      }
+      main {
+        width: min(1120px, 92%);
+        margin: 4vh auto;
+      }
+      header,
+      form,
+      section {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+      header {
+        justify-content: space-between;
+      }
+      b,
+      th,
+      small {
+        font: 700 12px monospace;
+        letter-spacing: 1.2px;
+        text-transform: uppercase;
+      }
+      b {
+        color: #ff91d1;
+      }
+      small,
+      time,
+      p {
+        color: #c2b9dd;
+      }
+      time {
+        font-size: 14px;
+      }
+      h1 {
+        font-size: clamp(30px, 4vw, 48px);
+        letter-spacing: -0.045em;
+        margin: 0.6em 0 0;
+      }
+      p {
+        margin: 0.3em 0 1.4em;
+      }
+      section > div {
+        flex: 1;
+        min-width: 130px;
+        background: #231c38;
+        padding: 16px 22px;
+        border: 1px solid #413357;
+        border-radius: 14px;
+      }
+      strong {
+        display: block;
+        font-size: 32px;
+        letter-spacing: -1px;
+      }
+      .pass {
+        color: #72f0ca;
+      }
+      .fail {
+        color: #ff9eaf;
+      }
+      .skip {
+        color: #ffda91;
+      }
+      form {
+        margin: 24px 0 14px;
+      }
+      input,
+      select,
+      button {
+        color: inherit;
+        background: #1c162e;
+        border: 1px solid #584371;
+        padding: 12px;
+        border-radius: 9px;
+        font: inherit;
+        min-width: 0;
+      }
+      input {
+        flex: 1;
+        min-width: 180px;
+      }
+      button {
+        cursor: pointer;
+        color: #ff9ed7;
+      }
+      :focus-visible {
+        outline: 3px solid #81efdd;
+      }
+      output {
+        display: block;
+        color: #c2b9dd;
+        margin: 10px 0;
+        font-size: 14px;
+      }
+      table {
+        width: 100%;
+        text-align: left;
+        border-collapse: collapse;
+        background: #1a152b;
+        border-radius: 12px;
+        overflow: hidden;
+        font-size: 14px;
+      }
+      th,
+      td {
+        padding: 16px;
+        border-bottom: 1px solid #382e4a;
+      }
+      th {
+        color: #cfbdec;
+        background: #2c2242;
+      }
+      td:first-child {
+        font-weight: 650;
+        width: 22%;
+      }
+      td:nth-child(2) {
+        white-space: nowrap;
+        color: #c6b1fb;
+      }
+      td:last-child {
+        font-weight: 700;
+        white-space: nowrap;
+      }
+      @media (max-width: 760px) {
+        table,
+        tbody,
+        tr,
+        td {
+          display: block;
+        }
+        thead {
+          display: block;
+          position: absolute;
+          width: 1px;
+          height: 1px;
+          overflow: hidden;
+          clip-path: inset(100%);
+        }
+        tr {
+          padding: 14px;
+          border-bottom: 1px solid #594578;
+        }
+        td,
+        td:first-child {
+          padding: 4px;
+          width: auto;
+          border: none;
+        }
+        td:first-child {
+          font-size: 17px;
+        }
+        td:nth-child(3):before {
+          content: "Expected: ";
+          color: #c2b9dd;
+        }
+        td:nth-child(4):before {
+          content: "Actual: ";
+          color: #c2b9dd;
+        }
+        form {
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        form input {
+          grid-column: span 2;
+        }
+        form > * {
+          max-width: 100%;
+          flex: 1;
+        }
+        section > div {
+          padding: 12px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <b>◆ Pixel Arena &nbsp; / &nbsp; Stage 05</b><time></time>
+      </header>
+      <h1>Gameplay &amp; session checks</h1>
+      <p>
+        Recorded results from isolated local runs. Each browser scenario is
+        checked at two widths. Suite totals include the individual API cases.
+      </p>
+      <section aria-label="Run totals"></section>
+      <form role="search">
+        <input
+          type="search"
+          aria-label="Search scenarios"
+          placeholder="Search scenarios…"
+        />
+        <select aria-label="Test group" id="group">
+          <option value="">All groups</option>
+        </select>
+        <select aria-label="Screen width" id="width">
+          <option value="">All widths</option>
+          <option value="375">375 px · Phone</option>
+          <option value="1280">1280 px · Desktop</option>
+        </select>
+        <select aria-label="Result" id="status">
+          <option value="">All results</option>
+          <option>Pass</option>
+          <option>Fail</option>
+          <option>Not run</option>
+        </select>
+        <button type="reset">Clear</button>
+      </form>
+      <output aria-live="polite"
+        >No results loaded. Run the Stage 5 verifier.</output
+      >
+      <table>
+        <thead>
+          <tr>
+            <th>Scenario</th>
+            <th>Environment</th>
+            <th>Expected</th>
+            <th>Actual</th>
+            <th>Result</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </main>
+    <script src="./verification-results.js"></script>
+    <script>
+      const { date, rows } = window.verification;
+      const find = (selector) => document.querySelector(selector);
+      const classes = { Pass: "pass", Fail: "fail", "Not run": "skip" };
+      find("time").textContent = new Date(date).toLocaleString();
+      for (const group of new Set(rows.map((row) => row.group)))
+        find("#group").add(new Option(group, group));
+      for (const label of ["Checks", ...Object.keys(classes)]) {
+        const box = document.createElement("div"),
+          title = document.createElement("small"),
+          number = document.createElement("strong");
+        title.textContent = label;
+        number.className = classes[label] || "";
+        number.textContent =
+          label === "Checks"
+            ? rows.length
+            : rows.filter((row) => row.status === label).length;
+        box.append(title, number);
+        find("section").append(box);
+      }
+      function render() {
+        const term = find("input").value.trim().toLowerCase();
+        const selected = rows.filter(
+          (row) =>
+            ["group", "width", "status"].every(
+              (key) =>
+                !find("#" + key).value ||
+                String(row[key]) === find("#" + key).value,
+            ) &&
+            [row.title, row.expected, row.actual]
+              .join(" ")
+              .toLowerCase()
+              .includes(term),
+        );
+        find("output").textContent = selected.length
+          ? selected.length + " of " + rows.length + " checks"
+          : "No matching checks. Clear filters to see all results.";
+        const body = find("tbody");
+        body.replaceChildren();
+        for (const row of selected) {
+          const tr = body.insertRow();
+          for (const text of [
+            row.title,
+            row.group + (row.width ? " · " + row.width + " px" : ""),
+            row.expected,
+            row.actual,
+            row.status,
+          ])
+            tr.insertCell().textContent = text;
+          tr.lastChild.className = classes[row.status];
+        }
+      }
+      find("form").oninput = render;
+      find("form").onreset = () => setTimeout(render, 0);
+      find("form").onsubmit = (e) => e.preventDefault();
+      render();
+    </script>
+  </body>
+</html>

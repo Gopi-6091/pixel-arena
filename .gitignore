@@ -1,0 +1,41 @@
+# Local configuration and secrets
+.env
+.env.*
+.envrc
+!.env.example
+secrets/
+tokens/
+*.pem
+*.key
+*.token
+
+# Local databases, journals and WAL sidecars
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+
+# JavaScript
+node_modules/
+dist/
+.vite/
+coverage/
+*.log
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+.DS_Store
+.vitest/
