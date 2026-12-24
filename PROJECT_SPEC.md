@@ -1,6 +1,6 @@
 # Gaming Authentication API — Master Project Specification
 
-Version: 1.10 | Status: Stage 7 local CI preparation; GitHub publication pending | Development method: Lightweight Markdown SDD
+Version: 1.10 | Status: Stage 7 private GitHub publication and hosted CI verified | Development method: Lightweight Markdown SDD
 
 **Historical Stage 1 checkpoint (2026-12-22):** Local commit `9c67327` delivers the Pixel Arena React/Vite preview. See the [verification record](specs/01-frontend/tasks.md) and [run instructions](README.md#run-the-backend). The forms use presets, role links are public, and admin changes are temporary. The preview does not access backend accounts or sessions.
 

@@ -6,12 +6,12 @@ A local learning project for an original gaming website. Players register, sign 
 
 [CI workflow](.github/workflows/ci.yml) · [Requirements](specs/07-github-ci/spec.md) · [Design](specs/07-github-ci/plan.md) · [Verification and remaining steps](specs/07-github-ci/tasks.md)
 
-The publication target is a private repository named `pixel-arena`. The publication snapshot excludes local Git author metadata. Commit IDs in the stage history refer to the original development repository. CI runs tests and image checks only; it does not publish containers or host the app.
+[Gopi-6091/pixel-arena](https://github.com/Gopi-6091/pixel-arena) is private. See [Actions runs](https://github.com/Gopi-6091/pixel-arena/actions) for current results. The publication snapshot excludes local Git author metadata. Commit IDs in the stage history refer to the original development repository. CI runs tests and image checks only; it does not publish containers or host the app.
 
 ### What CI checks
 
 - Pull requests targeting main and pushes to main: install dependencies, verify migrations, run Pytest and Vitest, and build the UI. A second job checks the Docker app with Chromium and scans the actual running images for High and Critical findings.
-- Manual run: once published on the default branch, choose **Actions → Pixel Arena CI → Run workflow**. This adds Chromium, Firefox and WebKit at both widths plus the offline report checks. It does not publish anything.
+- Manual run: choose **Actions → Pixel Arena CI → Run workflow**. This adds Chromium, Firefox and WebKit at both widths plus the offline report checks. It does not publish anything.
 - To rehearse locally, follow the native setup and [full verification](#stage-5-verification) below. With Docker running and port 18080 free, run `node frontend/browser/compose.mjs --scan` from the root. The scanner downloads the advisory database once, then examines both image archives offline. A failed database download, scanner error or High/Critical finding fails the check. Review the package and fixed version, update the image, and repeat the check rather than ignoring the failure.
 
 ## Stage 6 · Run with Docker
@@ -76,7 +76,7 @@ In Docker Desktop, select **Images** and match the IDs from the last command, no
 
 ### Verify Docker changes
 
-For maintainers with frontend dependencies and Playwright Chromium installed, leave port 18080 free and run `node frontend/browser/compose.mjs` from the repository root. It creates two randomly named Compose projects, checks the actual browser and API, recreates containers, restores a snapshot, then removes only those disposable stacks and volumes. The native six-configuration matrix is separate. See [Stage 6 evidence](specs/06-dockerization/tasks.md). Linux ARM64 was exercised locally; Linux AMD64 and GitHub Actions are deferred. No image has been published and no hosting is configured.
+For maintainers with frontend dependencies and Playwright Chromium installed, leave port 18080 free and run `node frontend/browser/compose.mjs` from the repository root. It creates two randomly named Compose projects, checks the actual browser and API, recreates containers, restores a snapshot, then removes only those disposable stacks and volumes. The native six-configuration matrix is separate. See [Stage 6 evidence](specs/06-dockerization/tasks.md). Linux ARM64 was exercised locally and Linux AMD64 on [GitHub Actions](https://github.com/Gopi-6091/pixel-arena/actions/runs/51584782589). No image has been published and no hosting is configured.
 
 ## Stage 5 native demo
 
