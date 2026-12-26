@@ -2,7 +2,7 @@
 
 Version: 1.10 | Status: Stage 7 private GitHub publication and hosted CI verified | Development method: Lightweight Markdown SDD
 
-**Historical Stage 1 checkpoint (2026-12-22):** Local commit `9c67327` delivers the Pixel Arena React/Vite preview. See the [verification record](specs/01-frontend/tasks.md) and [run instructions](README.md#run-the-backend). The forms use presets, role links are public, and admin changes are temporary. The preview does not access backend accounts or sessions.
+**Historical Stage 1 checkpoint (2026-12-22):** Local commit `9c67327` delivers the Pixel Arena React/Vite preview. See the [verification record](specs/01-frontend/tasks.md) and [run instructions](docs/guide.md#run-the-backend). The forms use presets, role links are public, and admin changes are temporary. The preview does not access backend accounts or sessions.
 
 **Stage 2 (2026-12-22, `1d686a4`):** [Backend verification](specs/02-backend/tasks.md) covers the database, account services and first-admin CLI. This is the baseline for Stage 3.
 
@@ -256,7 +256,7 @@ Create only the needed implementation files per stage. Each feature folder will 
 
 ## 10. Original setup and Stage 1 prompts (historical)
 
-These steps describe the initial bootstrap. For the current checkout, use the [README](README.md#run-the-backend) instead.
+These steps describe the initial bootstrap. For the current checkout, use the [setup guide](docs/guide.md#run-the-backend) instead.
 
 1. Install VS Code, Git, a supported Node.js LTS release and Python 3.12+ (or a supported version required by selected dependencies). Verify from a terminal: git --version, node --version, npm --version, python3 --version.
 2. Create a new folder: mkdir gaming-api-project ; cd gaming-api-project ; git init.
