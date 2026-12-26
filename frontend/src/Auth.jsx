@@ -187,7 +187,11 @@ export default function Auth({ mode, token }) {
           </form>
         )}
         <div className="switch">
-          {login ? "New to Pixel Arena? " : ""}
+          {login && (
+            <>
+              <Link to="/">Preview the game</Link> ·{" "}
+            </>
+          )}
           <Link to={login ? "/register" : "/login"}>
             {login ? "Create account" : "Log in"}
           </Link>

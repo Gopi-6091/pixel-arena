@@ -1,6 +1,7 @@
 """Private matches. All room checks and writes share the immediate transaction."""
 
 from datetime import timedelta
+from math import ceil
 from secrets import token_hex
 from uuid import uuid4
 
@@ -9,7 +10,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import func, or_, select
 
 from . import sessions, tictactoe
-from .dependencies import Active, DB, Principal
+from .dependencies import DB, Active, Principal
 from .games import Move, Totals, prepare_start
 from .models import LoginSession, PrivateResult, PrivateRoom
 from .schemas import Input
@@ -43,6 +44,8 @@ class State(BaseModel):
     line: tuple[int, ...] = ()
     requested: bool = False
     invited: bool = False
+    invite_seconds: int | None = None
+    reconnect_seconds: int | None = None
 
 
 def live(db, room):
@@ -94,12 +97,22 @@ def state(db, current, room=None, code=None):
     if not room:
         return State(stats=stats)
     sid = current.session_id
+    # Only report a delay, not the other session identifier or timestamps.
+    now = sessions.now()
+    opponent_seen = room.guest_seen if sid == room.host else room.host_seen
+    countdown = None
+    if opponent_seen and now - opponent_seen >= timedelta(seconds=15):
+        countdown = max(0, ceil((opponent_seen + GRACE - now).total_seconds()))
     result, line = tictactoe.outcome(room.board)
     return State(
         stats=stats,
         room_id=room.room_id,
         number=room.number,
         joined=bool(room.guest),
+        invite_seconds=None
+        if room.guest
+        else max(0, ceil((room.expires - now).total_seconds())),
+        reconnect_seconds=countdown,
         board=room.board,
         mark=mark(room, sid),
         result=result,
@@ -110,16 +123,20 @@ def state(db, current, room=None, code=None):
     )
 
 
+def touch(room, current):
+    if current.session_id == room.host:
+        room.host_seen = sessions.now()
+    else:
+        room.guest_seen = sessions.now()
+
+
 @router.post("/sync")
 def sync(db: DB, active: Active) -> State:
     """Reconnect and report presence without renewing the login."""
     current = active[1]
     room = find_room(db, current)
     if room:
-        if current.session_id == room.host:
-            room.host_seen = sessions.now()
-        else:
-            room.guest_seen = sessions.now()
+        touch(room, current)
     return state(db, current, room)
 
 
@@ -128,6 +145,10 @@ def create(db: DB, principal: Principal) -> State:
     current = principal[1]
     if find_room(db, current):
         raise HTTPException(409, "Leave your current room first.")
+    return new_invitation(db, current)
+
+
+def new_invitation(db, current):
     code = token_hex(5).upper()
     now = sessions.now()
     room = PrivateRoom(
@@ -171,7 +192,20 @@ def require_room(db, current, data):
     room = find_room(db, current)
     if not room or (room.room_id, room.number) != (data.room_id, data.number):
         raise HTTPException(409, "Room or round has changed.")
+    touch(room, current)
     return room
+
+
+@router.post("/replace")
+def replace_invite(data: Round, db: DB, principal: Principal) -> State:
+    """Replace a waiting room atomically. A stale tab cannot replace its successor."""
+    current = principal[1]
+    room = require_room(db, current, data)
+    if room.guest or room.host != current.session_id:
+        raise HTTPException(409, "Only a waiting host can replace an invitation.")
+    db.delete(room)
+    db.flush()
+    return new_invitation(db, current)
 
 
 @router.post("/move")

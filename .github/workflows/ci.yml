@@ -65,3 +65,11 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Compose browser, persistence, restore and image checks
         run: node frontend/browser/compose.mjs --scan
+      - name: Check preview and private matches in two Chromium contexts
+        env:
+          ARENA_PORT: "18081"
+          COMPOSE_PROJECT_NAME: arena-private-ci
+        run: |
+          trap 'docker compose down --volumes' EXIT
+          docker compose up --build -d --wait
+          node frontend/browser/private.mjs

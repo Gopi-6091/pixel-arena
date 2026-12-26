@@ -65,7 +65,7 @@ def register(client):
 def test_contract_and_access(clients):
     admin, a, b = clients
     paths = a.get("/openapi.json").json()["paths"]
-    assert sum(map(len, paths.values())) == 23
+    assert sum(map(len, paths.values())) == 24
     for path, methods in paths.items():
         for operation in methods.values():
             public = path in {
@@ -423,7 +423,7 @@ def test_private_match(clients):
     room(a, "join", 409, code=code)
     game = room(b, "join", code=code.lower())
     assert game["mark"] == "O" and not game["code"]
-    key = dict(room_id=game["room_id"], number=1)
+    key = {"room_id": game["room_id"], "number": 1}
     room(b, "move", 409, **key, cell=0, ply=0)
     room(a, "rematch", 409, **key)
     for ply, cell in enumerate([0, 3, 1, 4, 2]):
@@ -441,12 +441,12 @@ def test_private_match(clients):
     key["number"] = 2
     for ply, cell in enumerate([0, 1, 2, 4, 3, 5, 7, 6, 8]):
         room([b, a][ply % 2], "move", **key, cell=cell, ply=ply)
-    assert room(a)["stats"] == dict(wins=1, losses=0, draws=1)
+    assert room(a)["stats"] == {"wins": 1, "losses": 0, "draws": 1}
     room(b, "leave", **key)
     assert not room(a)["room_id"]
     room(b, "join", 404, code=code)
     login(other, user["username"], user["password"])
-    assert room(other)["stats"] == dict(wins=0, losses=1, draws=1)
+    assert room(other)["stats"] == {"wins": 0, "losses": 1, "draws": 1}
     assert not any(other.get("/api/games/tic-tac-toe/stats").json().values())
 
 
@@ -488,3 +488,32 @@ def test_private_session_boundaries(clients):
     newest.post(AUTH + "logout")
     assert not room(host)["room_id"]
     assert not any(room(old)["stats"].values())
+
+
+def test_replace_private_invite_and_presence(clients, monkeypatch):
+    host, guest, _ = clients
+    user = register(guest)
+    login(guest, user["username"], user["password"])
+    now = sessions.now()
+    monkeypatch.setattr(sessions, "now", lambda: now)
+    first = room(host, "create", 201)
+    key = {"room_id": first["room_id"], "number": 1}
+    now += timedelta(seconds=30)
+    assert room(host)["invite_seconds"] == 570
+    assert room(host)["code"] is None
+    room(guest, "replace", 409, **key)
+    second = room(host, "replace", **key)
+    assert second["invite_seconds"] == 600
+    room(host, "replace", 409, **key)
+    room(guest, "join", 404, code=first["code"])
+    room(guest, "join", code=second["code"])
+    key["room_id"] = second["room_id"]
+    for player in (host, guest):
+        room(player, "replace", 409, **key)
+    now += timedelta(seconds=15)
+    assert room(host)["reconnect_seconds"] == 285
+    room(guest)
+    assert room(host)["reconnect_seconds"] is None
+    now += timedelta(seconds=300)
+    assert not room(host)["room_id"]
+    assert not any(room(guest)["stats"].values())

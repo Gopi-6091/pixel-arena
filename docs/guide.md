@@ -30,7 +30,7 @@ From the repository root, with Python 3.13:
     python -m pytest -q
     python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --no-access-log
 
-Open http://127.0.0.1:8000/docs to inspect FastAPI. The 23 operations are documented at /openapi.json. Try GET /api/health. Use the app for passwords, not Swagger’s generated command previews. Stop with Ctrl+C. Tests use disposable databases.
+Open http://127.0.0.1:8000/docs to inspect FastAPI. The 24 operations are documented at /openapi.json. Try GET /api/health. Use the app for passwords, not Swagger’s generated command previews. Stop with Ctrl+C. Tests use disposable databases.
 
 Alembic creates an ignored backend/pixel-arena.sqlite3 with only Free and Premium. To choose another file, export PIXEL_ARENA_DB before migration and use the same environment for all commands. Relative paths resolve from backend/. The root [.env.example](../.env.example) is a reference, not loaded automatically by the native API. Keep custom database files outside Git.
 
@@ -173,3 +173,9 @@ For maintainers with frontend dependencies and Playwright Chromium installed, le
 2. Use another browser profile or private window on this computer. Sign in with a different synthetic account. Open the link or enter the code under Private match, then select Join room. Codes expire in ten minutes or after one use. Joining allows ten attempts per minute per client address.
 3. The host plays X first. Both players must agree to rematch; X switches sides. Finished private results follow each account across logins.
 4. Refresh or return to Private within five minutes in the same session. Leave room ends play for both immediately. Session expiry or logout also ends the room. Unfinished games do not score. Background updates do not extend sign-in.
+
+## Stage 9 · Demo walkthrough
+
+Open the [local preview](http://127.0.0.1:8080/). The board is an example; sign in to play. Use Two players for a shared screen. Private matches require two different accounts in separate browser profiles on this computer, not a remote device.
+
+Refresh the waiting host page and choose **Replace invitation**. This cancels the previous invitation and creates a new ten-minute code. Once joined, turn off the guest profile’s network in browser developer tools. After roughly 15 seconds the host should see a countdown. Restore connectivity within five minutes and the warning clears on sync. The countdown estimates time from server contact, not whether someone is looking at the screen. Explicit logout, leave or authentication expiry can close the room sooner.

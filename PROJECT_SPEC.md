@@ -1,6 +1,6 @@
 # Gaming Authentication API — Master Project Specification
 
-Version: 1.11 | Status: Stage 8 private matches (local) | Development method: Lightweight Markdown SDD
+Version: 1.12 | Status: Stage 9 local demo and portfolio | Development method: Lightweight Markdown SDD
 
 **Historical Stage 1 checkpoint (2026-12-22):** Local commit `9c67327` delivers the Pixel Arena React/Vite preview. See the [verification record](specs/01-frontend/tasks.md) and [run instructions](docs/guide.md#run-the-backend). The forms use presets, role links are public, and admin changes are temporary. The preview does not access backend accounts or sessions.
 
@@ -146,6 +146,7 @@ All API routes use /api. Use JSON, consistent errors, appropriate status codes a
 | POST | /api/games/tic-tac-toe/rounds | newest login; start or rematch |
 | POST | /api/games/tic-tac-toe/rounds/{round_id}/moves | owning session; cell and occupied count (ply) |
 | POST | /api/games/tic-tac-toe/private/create | issue a one-use invitation |
+| POST | /api/games/tic-tac-toe/private/replace | waiting host only; room_id and number; invalidate the old invitation |
 | POST | /api/games/tic-tac-toe/private/join | redeem code; start for both newest sessions |
 | POST | /api/games/tic-tac-toe/private/sync | own room, presence and private totals; no login renewal |
 | POST | /api/games/tic-tac-toe/private/move | participant; room_id, number, cell and ply |
@@ -165,7 +166,7 @@ Auth approach: set a random opaque session ID in an HttpOnly cookie, SameSite=La
 
 ## 7. Access and UI
 
-Public: login, registration, password setup/reset.
+Public: read-only game preview, login, registration, password setup/reset.
 Player: dashboard, game, own profile (username, email, phone if present, current plan).
 Admin: separate admin dashboard reached after login with the same authentication service; user list/search, create account, update player plan/status, initiate password reset, session history and audit logs.
 Admin view must never show secrets. Backend denies unauthorized data access even if someone types an admin URL.
@@ -238,6 +239,11 @@ Prepare read-only CI for native tests, migrations, production build, Docker brow
 
 Extend Stage 5 with private matches in separate browser profiles on one computer. Host starts; mutually accepted rematches alternate marks. Session-bound private_rooms store the board, hashed invitation, presence times and rematch vote. Each completed round writes two private_results keyed by room, round number and account. Unfinished rounds never score.
 
+### Stage 9 — Local demo and portfolio
+[Requirements](specs/09-demo-readiness/spec.md) · [Plan](specs/09-demo-readiness/plan.md) · [Tasks](specs/09-demo-readiness/tasks.md)
+
+The root is a static preview; all play stays authenticated. Make lost invitations replaceable and show presence warnings. Include private matches in CI. Rivalry features and hosting are separate decisions.
+
 ## 9. Proposed repository structure
 
     gaming-api-project/
@@ -258,6 +264,7 @@ Extend Stage 5 with private matches in separate browser profiles on one computer
         06-dockerization/
         07-github-ci/
         08-private-matches/
+        09-demo-readiness/
       frontend/
         src/
         package.json

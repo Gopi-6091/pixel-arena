@@ -1,3 +1,4 @@
+import Preview from "./Preview";
 import Private from "./Private";
 import { useState, useEffect } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
@@ -112,14 +113,14 @@ export default function App({ setupToken }) {
   return (
     <>
       <header>
-        <Link className="brand" to="/">
+        <Link className="brand" to={entry || path === "/" ? "/" : "/dashboard"}>
           <Alien />
           Pixel Arena
         </Link>
         <span className="demo">Local only</span>
       </header>
       {path === "/" ? (
-        <Navigate replace to="/dashboard" />
+        <Preview />
       ) : entry ? (
         <Auth key={path} mode={path.slice(1)} token={setupToken} />
       ) : ["/dashboard", "/profile", "/game", "/admin", "/private"].includes(

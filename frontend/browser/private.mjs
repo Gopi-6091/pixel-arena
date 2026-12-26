@@ -1,9 +1,10 @@
 // Run only against the disposable local Compose project on port 18081.
-import { chromium, expect } from "@playwright/test";
+import { chromium, firefox, webkit, expect } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 
 const baseURL = "http://127.0.0.1:18081";
-const browser = await chromium.launch();
+const engine = process.argv[2] || "chromium";
+const browser = await { chromium, firefox, webkit }[engine].launch();
 const click = (p, name) =>
   p.getByRole("button", { name, exact: true }).click({ timeout: 6000 });
 try {
@@ -29,7 +30,15 @@ try {
         })
       ).ok(),
     ).toBeTruthy();
-    await p.goto("/login");
+    await p.goto("/");
+    await expect(p.getByRole("img", { name: /X wins/ })).toBeVisible();
+    expect(
+      await p.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBeTruthy();
+    await p.getByRole("link", { name: "Log in to play" }).click();
+    await p.waitForURL("**/login");
     await p.locator("[name=identifier]").fill(username);
     await p.locator("[name=password]").fill(password);
     if (p === a) {
@@ -37,6 +46,10 @@ try {
       await p.getByText("Tic-Tac-Toe", { exact: false }).first().click();
       await p.getByText("Private match →").click();
       await click(a, "Create room");
+      await expect(a.locator(".invite")).toBeVisible();
+      await a.reload();
+      await click(a, "Replace invitation");
+      await expect(a.locator(".invite")).toBeVisible();
     } else {
       const code = await a.locator(".invite").innerText();
       await b.goto("/private#" + code);
@@ -47,6 +60,18 @@ try {
       await expect(b.getByLabel("Room code")).toHaveValue(code);
       await click(b, "Join room");
     }
+  }
+  if (engine === "chromium") {
+    await expect(a.getByRole("status")).toHaveText("Your turn");
+    await b.context().setOffline(true);
+    await expect(a.getByText(/Opponent not responding/)).toBeVisible({
+      timeout: 23000,
+    });
+    await b.context().setOffline(false);
+    await expect(a.getByText(/Opponent not responding/)).toHaveCount(0, {
+      timeout: 8000,
+    });
+    await expect(b.getByText(/Connection lost/)).toHaveCount(0);
   }
   for (const [i, cell] of [1, 4, 2, 5, 3].entries()) {
     const p = i % 2 ? b : a;
@@ -69,7 +94,8 @@ try {
   await click(b, "Leave room");
   await expect(a.getByText("Room closed or expired.")).toBeVisible();
   console.log(
-    "Private match passed: invite through login, refresh, win, swapped rematch, mobile width, leave.",
+    engine +
+      " passed: preview, replacement, invite through login, refresh, win, swapped rematch, mobile width, leave.",
   );
 } finally {
   await browser.close();

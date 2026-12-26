@@ -97,7 +97,7 @@ API = {
     "contract_and_access": (
         "Registration and roles",
         "Free only; anonymous 401, player 403",
-        "23 operations; invalid 422, duplicate 409, role checks matched",
+        "24 operations; invalid 422, duplicate 409, role checks matched",
     ),
     "links_and_revocation": (
         "Recovery and suspension",

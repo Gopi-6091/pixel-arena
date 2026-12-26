@@ -249,3 +249,14 @@ test("an expired session during a move clears the board and score", async () => 
   expect(screen.queryByLabelText("Tic-Tac-Toe board")).toBeNull();
   expect(screen.queryByText("Your solo record")).toBeNull();
 });
+
+test("preview explains the modes without loading accounts or offering moves", () => {
+  const paths = open("/");
+  screen.getByRole("img", { name: /X wins/ });
+  for (const mode of ["Solo", "Two players", "Private match"])
+    screen.getByText(mode);
+  expect(screen.queryByRole("button")).toBeNull();
+  click("Log in to play");
+  screen.getByText("Welcome back");
+  expect(paths).toEqual([]);
+});

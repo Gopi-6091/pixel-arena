@@ -4,6 +4,10 @@ import { api } from "./api";
 import { Board, Score } from "./Game";
 import { invitation, clearInvitation } from "./invitation";
 
+function clock(seconds) {
+  return Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0");
+}
+
 export default function Private() {
   const [game, setGame] = useState(null);
   const [code, setCode] = useState(invitation);
@@ -147,7 +151,7 @@ export default function Private() {
               <h2 role="status">Waiting for a friend</h2>
               {link ? (
                 <>
-                  <p>One use · valid for 10 minutes</p>
+                  <p>One use · expires in {clock(game.invite_seconds)}</p>
                   <strong className="invite">{game.code}</strong>
                   <button
                     className="options"
@@ -164,7 +168,20 @@ export default function Private() {
                   </button>
                 </>
               ) : (
-                <p>To get a new invitation, leave and create another room.</p>
+                <p>
+                  Your original code is hidden. Replacing it cancels the old
+                  link.
+                </p>
+              )}
+              <button
+                className="options"
+                disabled={busy || !!offline}
+                onClick={() => act("replace")}
+              >
+                Replace invitation
+              </button>
+              {link && (
+                <small>Replacing cancels the previous code and link.</small>
               )}
             </>
           ) : (
@@ -173,6 +190,12 @@ export default function Private() {
                 Round {number} · You play {game.mark}
               </div>
               <h2 role="status">{status}</h2>
+              {!offline && game.reconnect_seconds != null && (
+                <p>
+                  Opponent not responding. Room closes in{" "}
+                  {clock(game.reconnect_seconds)} unless they return.
+                </p>
+              )}
               {result && (
                 <button
                   className="primary"

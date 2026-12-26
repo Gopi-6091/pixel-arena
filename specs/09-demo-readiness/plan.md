@@ -1,0 +1,2 @@
+# Implementation plan
+Keep the preview static and separate from protected routes. Reuse the game palette and board styling. Extend the private response with server-computed remaining seconds. Rotate a waiting invitation inside the existing immediate transaction, binding it to room and session. Refresh presence on legitimate actions as well as sync. Use the existing disposable Docker test on port 18081, clean up only its project, then verify local Compose. No schema or dependency changes.
