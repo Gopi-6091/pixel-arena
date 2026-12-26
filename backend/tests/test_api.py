@@ -65,7 +65,7 @@ def register(client):
 def test_contract_and_access(clients):
     admin, a, b = clients
     paths = a.get("/openapi.json").json()["paths"]
-    assert sum(map(len, paths.values())) == 17
+    assert sum(map(len, paths.values())) == 23
     for path, methods in paths.items():
         for operation in methods.values():
             public = path in {
@@ -402,3 +402,89 @@ def test_game_idle_expiry_and_relogin(clients, monkeypatch):
     fresh = player.post(ROUNDS, json=SOLO).json()
     assert fresh["stats"] == {"wins": 0, "losses": 0, "draws": 0}
     assert fresh["board"] == "........."
+
+
+PRIVATE = "/api/games/tic-tac-toe/private/"
+
+
+def room(client, action="sync", status=200, **data):
+    response = client.post(PRIVATE + action, json=data)
+    assert response.status_code == status
+    return response.json()
+
+
+def test_private_match(clients):
+    a, b, other = clients
+    room(b, status=401)
+    user = register(b)
+    login(b, user["username"], user["password"])
+    invitation = room(a, "create", 201)
+    code = invitation["code"]
+    room(a, "join", 409, code=code)
+    game = room(b, "join", code=code.lower())
+    assert game["mark"] == "O" and not game["code"]
+    key = dict(room_id=game["room_id"], number=1)
+    room(b, "move", 409, **key, cell=0, ply=0)
+    room(a, "rematch", 409, **key)
+    for ply, cell in enumerate([0, 3, 1, 4, 2]):
+        game = room([a, b][ply % 2], "move", **key, cell=cell, ply=ply)
+        if not ply:
+            room(b, "move", 409, **key, cell=0, ply=1)
+            room(b, "move", 409, **key, cell=3, ply=0)
+    assert game["stats"]["wins"] == room(b)["stats"]["losses"] == 1
+    room(a, "move", 409, **key, cell=2, ply=4)
+    for _ in range(2):
+        assert room(a, "rematch", **key)["requested"]
+    assert room(b)["invited"]
+    assert room(b, "rematch", **key)["mark"] == "X"
+    room(b, "move", 409, **key, cell=0, ply=0)
+    key["number"] = 2
+    for ply, cell in enumerate([0, 1, 2, 4, 3, 5, 7, 6, 8]):
+        room([b, a][ply % 2], "move", **key, cell=cell, ply=ply)
+    assert room(a)["stats"] == dict(wins=1, losses=0, draws=1)
+    room(b, "leave", **key)
+    assert not room(a)["room_id"]
+    room(b, "join", 404, code=code)
+    login(other, user["username"], user["password"])
+    assert room(other)["stats"] == dict(wins=0, losses=1, draws=1)
+    assert not any(other.get("/api/games/tic-tac-toe/stats").json().values())
+
+
+def test_private_timeouts(clients, monkeypatch):
+    a, b, _ = clients
+    user = register(b)
+    login(b, user["username"], user["password"])
+    now = sessions.now()
+    monkeypatch.setattr(sessions, "now", lambda: now)
+    code = room(a, "create", 201)["code"]
+    now += timedelta(minutes=10)
+    room(b, "join", 404, code=code)
+    code = room(a, "create", 201)["code"]
+    room(b, "join", code=code)
+    now += timedelta(minutes=4)
+    assert room(a)["joined"]
+    now += timedelta(minutes=1)
+    assert not room(a)["room_id"]
+    assert not any(room(b)["stats"].values())
+    now += timedelta(minutes=10)
+    room(a, status=401)
+
+
+def test_private_session_boundaries(clients):
+    host, old, newest = clients
+    user = register(old)
+    for client in (old, newest):
+        login(client, user["username"], user["password"])
+    invite = room(host, "create", 201)
+    code = invite["code"]
+    room(old, "join", 409, code=code)
+    assert not room(host)["joined"]
+    room(newest, "join", code=code)
+    room(old, status=401)
+    login(old, user["username"], user["password"])
+    room(old, status=409)
+    room(old, "leave", 409, room_id=invite["room_id"], number=1)
+    assert room(host)["joined"]
+    newest.post(AUTH + "logout")
+    assert not room(host)["room_id"]
+    assert not any(room(old)["stats"].values())

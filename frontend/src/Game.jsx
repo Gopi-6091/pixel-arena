@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { useEffect, useRef, useState } from "react";
 import { Bot, Users, Play, RotateCcw } from "lucide-react";
 import { api } from "./api";
@@ -11,13 +12,61 @@ const levels = {
   hard: "Perfect play · aim for a draw",
 };
 
-function Score({ solo, score }) {
+export function Board({ board, game, busy, result, firstCell, send }) {
+  return (
+    <div
+      className="board"
+      aria-label="Tic-Tac-Toe board"
+      role="group"
+      aria-hidden={!game}
+    >
+      {[...board].map((mark, cell) => {
+        const filled = mark !== ".";
+        const locked = !game || busy || filled || !!result;
+        return (
+          <button
+            ref={cell === 0 ? firstCell : null}
+            key={cell}
+            className={
+              (filled ? "mark-" + mark : "blank") +
+              (game?.line.includes(cell) ? " winning" : "")
+            }
+            aria-label={
+              "Cell " + (cell + 1) + (filled ? ", " + mark : ", empty")
+            }
+            aria-disabled={locked}
+            tabIndex={!game ? -1 : 0}
+            onClick={() => {
+              if (!locked) send(cell);
+            }}
+          >
+            {filled ? mark : ""}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+export function Score({ solo, score, privateMatch }) {
   return (
     <section
       className="scores"
-      aria-label={solo ? "Solo statistics" : "Local scores"}
+      aria-label={
+        privateMatch
+          ? "Private statistics"
+          : solo
+            ? "Solo statistics"
+            : "Local scores"
+      }
     >
-      <h3>{solo ? "Your solo record" : "This match"}</h3>
+      <h3>
+        {privateMatch
+          ? "Private record"
+          : solo
+            ? "Your solo record"
+            : "This match"}
+      </h3>
       <div>
         {Object.entries({
           wins: solo ? "Wins" : "X wins",
@@ -31,9 +80,11 @@ function Score({ solo, score }) {
         ))}
       </div>
       <small>
-        {solo
-          ? "Saved across all difficulties"
-          : "Resets when you leave or change modes"}
+        {privateMatch
+          ? "Lifetime · private games only"
+          : solo
+            ? "Saved across all difficulties"
+            : "Resets when you leave or change modes"}
       </small>
     </section>
   );
@@ -108,37 +159,14 @@ export default function Game() {
     <section className={"arena" + (game ? " playing" : "")}>
       <h1>Tic-Tac-Toe</h1>
       <div className="match">
-        <div
-          className="board"
-          aria-label="Tic-Tac-Toe board"
-          role="group"
-          aria-hidden={!game}
-        >
-          {[...board].map((mark, cell) => {
-            const filled = mark !== ".";
-            const locked = !game || busy || filled || !!result;
-            return (
-              <button
-                ref={cell === 0 ? firstCell : null}
-                key={cell}
-                className={
-                  (filled ? "mark-" + mark : "blank") +
-                  (game?.line.includes(cell) ? " winning" : "")
-                }
-                aria-label={
-                  "Cell " + (cell + 1) + (filled ? ", " + mark : ", empty")
-                }
-                aria-disabled={locked}
-                tabIndex={!game ? -1 : 0}
-                onClick={() => {
-                  if (!locked) send(cell);
-                }}
-              >
-                {filled ? mark : ""}
-              </button>
-            );
-          })}
-        </div>
+        <Board
+          board={board}
+          game={game}
+          busy={busy}
+          result={result}
+          firstCell={firstCell}
+          send={send}
+        />
         <div className="controls">
           {!game ? (
             <>
@@ -168,6 +196,9 @@ export default function Game() {
                   </button>
                 ))}
               </div>
+              <Link className="private-link" to="/private">
+                Private match →
+              </Link>
               {solo ? (
                 <>
                   <h3>Difficulty</h3>

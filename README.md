@@ -1,6 +1,6 @@
 # Pixel Arena
 
-Play Tic-Tac-Toe against the computer or a friend on the same device. Players can save solo scores, and admins can manage accounts and review sessions.
+Play Tic-Tac-Toe against the computer, share a board, or invite a friend in another browser profile. Players can save solo and private scores, and admins can manage accounts and review sessions.
 
 ## Project stages
 
@@ -15,6 +15,7 @@ Each stage links to its requirements, plan and test results.
 | [5. Gameplay](specs/05-gaming-mvp/) | Three difficulty levels, two-player mode and saved scores |
 | [6. Docker](specs/06-dockerization/) | One-command startup and persistent storage |
 | [7. GitHub Actions](specs/07-github-ci/) | Automated tests, builds and container security scans |
+| [8. Private matches](specs/08-private-matches/) | Invite links, reconnects and alternating rematches |
 
 ## Run locally
 

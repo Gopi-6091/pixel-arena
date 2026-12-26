@@ -164,3 +164,19 @@
     font-size: 25px;
   }
 }
+.private-link {
+  display: block;
+  text-align: center;
+  margin: 15px 0;
+}
+.invite {
+  display: block;
+  font: clamp(14px, 2vw, 20px) var(--pixel);
+  color: var(--mint);
+  letter-spacing: 2px;
+}
+.controls form {
+  margin-top: 18px;
+  display: grid;
+  gap: 10px;
+}

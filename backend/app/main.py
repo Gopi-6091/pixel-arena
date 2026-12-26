@@ -17,6 +17,7 @@ from .admin import router as admin_router
 from .database import make_engine
 from .dependencies import COOKIE, DB, Active, Principal, authenticated, profile
 from .games import router as games_router
+from .rooms import router as rooms_router
 from .models import User
 from .security import hash_password, verify_password
 
@@ -48,6 +49,7 @@ app = FastAPI(
 
 DUMMY = hash_password(SecretStr(token_urlsafe()))
 LIMITED = {
+    "/api/games/tic-tac-toe/private/join",
     "/api/auth/login",
     "/api/auth/register",
     "/api/auth/complete-setup",
@@ -168,4 +170,5 @@ def games(principal: Principal) -> list[s.Game]:
 
 api.include_router(admin_router)
 api.include_router(games_router)
+api.include_router(rooms_router)
 app.include_router(api)

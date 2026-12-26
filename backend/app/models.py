@@ -129,3 +129,27 @@ class GameRound(Base):
     difficulty: Mapped[str | None]
     board: Mapped[str]
     result: Mapped[str | None]
+
+
+class PrivateRoom(Base):
+    __tablename__ = "private_rooms"
+    room_id: Mapped[str] = mapped_column(primary_key=True)
+    invite_hash: Mapped[str | None] = mapped_column(unique=True)
+    host: Mapped[str] = mapped_column(ForeignKey("login_sessions.session_id"))
+    guest: Mapped[str | None] = mapped_column(ForeignKey("login_sessions.session_id"))
+    host_seen: Mapped[datetime]
+    guest_seen: Mapped[datetime | None]
+    expires: Mapped[datetime]
+    number: Mapped[int]
+    board: Mapped[str]
+    vote: Mapped[str | None]
+
+
+class PrivateResult(Base):
+    __tablename__ = "private_results"
+    room_id: Mapped[str] = mapped_column(primary_key=True)
+    number: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(
+        ForeignKey("users.user_id"), primary_key=True, index=True
+    )
+    outcome: Mapped[str]

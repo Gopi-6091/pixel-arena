@@ -43,6 +43,7 @@ def test_fresh_migration(db):
     assert set(inspect(db).get_table_names()) == {
         "alembic_version",
         "game_rounds",
+        "private_rooms", "private_results",
         "account_setup_tokens",
         "gaming_plans",
         "users",

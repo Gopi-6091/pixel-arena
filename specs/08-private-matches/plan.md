@@ -1,0 +1,2 @@
+# Design
+Use an Alembic migration for session-bound rooms and completed account results. Serialize moves and votes in the existing immediate transaction. Reuse rules and start checks. POST presence updates without renewing authentication; expire lazily by server time. Use room and round identifiers to reject stale actions. Reuse the React board and score panel. Test API boundaries and two isolated browser contexts, plus regression suites and build.

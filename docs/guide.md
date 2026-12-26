@@ -30,7 +30,7 @@ From the repository root, with Python 3.13:
     python -m pytest -q
     python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --no-access-log
 
-Open http://127.0.0.1:8000/docs to inspect FastAPI. The 17 operations are documented at /openapi.json. Try GET /api/health. Use the app for passwords, not Swagger’s generated command previews. Stop with Ctrl+C. Tests use disposable databases.
+Open http://127.0.0.1:8000/docs to inspect FastAPI. The 23 operations are documented at /openapi.json. Try GET /api/health. Use the app for passwords, not Swagger’s generated command previews. Stop with Ctrl+C. Tests use disposable databases.
 
 Alembic creates an ignored backend/pixel-arena.sqlite3 with only Free and Premium. To choose another file, export PIXEL_ARENA_DB before migration and use the same environment for all commands. Relative paths resolve from backend/. The root [.env.example](../.env.example) is a reference, not loaded automatically by the native API. Keep custom database files outside Git.
 
@@ -68,7 +68,7 @@ The HTTP demo starts a temporary local API on port 18423 and prints sanitized su
 
 ## Stage 5 native demo
 
-1. If servers stopped, follow [backend](#run-the-backend) and [frontend](#run-the-preview) above in separate terminals. Existing installs can reuse dependencies; stop the old API before running `alembic upgrade head`. Keep the existing database. Expected revision: `83f61ca3049e`.
+1. If servers stopped, follow [backend](#run-the-backend) and [frontend](#run-the-preview) above in separate terminals. Existing installs can reuse dependencies; stop the old API before running `alembic upgrade head`. Keep the existing database. Expected revision: `a7ebc8e36e4c`.
 2. Check [health through Vite](http://127.0.0.1:5173/api/health) for OK. [Sign in](http://127.0.0.1:5173/login) with a synthetic player. Both plans can open Tic-Tac-Toe. Solo starts as X; Easy plays randomly, Normal wins or blocks, Hard plays optimally. Finish a round and sign in again to check the combined record.
 3. Try Two players on one device. Select squares 1, 4, 2, 5, 3 (numbered left to right). X wins across the top. Rematch retains the score; leaving resets it. Refreshing abandons unfinished play without scoring.
 4. Sign into the same account in two browser profiles. Opening setup signs out neither. Start on the older login should fail with 409. Start on the newer login ends the older session; refresh the older profile to see Login. Admin Sessions shows “New game on another device”.
@@ -166,3 +166,10 @@ For maintainers with frontend dependencies and Playwright Chromium installed, le
 - Pull requests targeting main and pushes to main: install dependencies, verify migrations, run Pytest and Vitest, and build the UI. A second job checks the Docker app with Chromium and scans the actual running images for High and Critical findings.
 - Manual run: choose **Actions → Pixel Arena CI → Run workflow**. This adds Chromium, Firefox and WebKit at both widths plus the offline report checks. It does not publish anything.
 - To rehearse locally, follow the native setup and [full verification](#stage-5-verification) above. With Docker running and port 18080 free, run `node frontend/browser/compose.mjs --scan` from the root. The scanner downloads the advisory database once, then examines both image archives offline. A failed database download, scanner error or High/Critical finding fails the check. Review the package and fixed version, update the image, and repeat the check rather than ignoring the failure.
+
+## Private matches (Stage 8)
+
+1. Open Tic-Tac-Toe → Private match → Create room. Copy the invitation before refreshing. Only its hash is saved.
+2. Use another browser profile or private window on this computer. Sign in with a different synthetic account. Open the link or enter the code under Private match, then select Join room. Codes expire in ten minutes or after one use. Joining allows ten attempts per minute per client address.
+3. The host plays X first. Both players must agree to rematch; X switches sides. Finished private results follow each account across logins.
+4. Refresh or return to Private within five minutes in the same session. Leave room ends play for both immediately. Session expiry or logout also ends the room. Unfinished games do not score. Background updates do not extend sign-in.

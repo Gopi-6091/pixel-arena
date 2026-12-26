@@ -1,3 +1,4 @@
+import Private from "./Private";
 import { useState, useEffect } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { ArrowRight, LogOut } from "lucide-react";
@@ -55,6 +56,8 @@ function Content({ data, path }) {
           {user.phone_number && <p>Phone: {user.phone_number}</p>}
           <p>Current plan: {user.plan}</p>
         </>
+      ) : path === "/private" ? (
+        <Private />
       ) : path === "/game" ? (
         <Game />
       ) : (
@@ -119,7 +122,9 @@ export default function App({ setupToken }) {
         <Navigate replace to="/dashboard" />
       ) : entry ? (
         <Auth key={path} mode={path.slice(1)} token={setupToken} />
-      ) : ["/dashboard", "/profile", "/game", "/admin"].includes(path) ? (
+      ) : ["/dashboard", "/profile", "/game", "/admin", "/private"].includes(
+          path,
+        ) ? (
         <Protected key={path} path={path} />
       ) : (
         <main className="card page">

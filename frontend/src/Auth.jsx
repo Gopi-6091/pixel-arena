@@ -1,3 +1,4 @@
+import { invitation } from "./invitation";
 import { useState } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { UserRound, LockKeyhole, Mail, Phone, ArrowRight } from "lucide-react";
@@ -90,9 +91,16 @@ export default function Auth({ mode, token }) {
           identifier: identifier.value,
           password: password.value,
         });
-        navigate(user.role === "admin" ? "/admin" : "/dashboard", {
-          replace: true,
-        });
+        navigate(
+          invitation
+            ? "/private"
+            : user.role === "admin"
+              ? "/admin"
+              : "/dashboard",
+          {
+            replace: true,
+          },
+        );
       } else {
         if (register)
           await api("/auth/register", {

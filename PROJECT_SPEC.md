@@ -1,6 +1,6 @@
 # Gaming Authentication API — Master Project Specification
 
-Version: 1.10 | Status: Stage 7 private GitHub publication and hosted CI verified | Development method: Lightweight Markdown SDD
+Version: 1.11 | Status: Stage 8 private matches (local) | Development method: Lightweight Markdown SDD
 
 **Historical Stage 1 checkpoint (2026-12-22):** Local commit `9c67327` delivers the Pixel Arena React/Vite preview. See the [verification record](specs/01-frontend/tasks.md) and [run instructions](docs/guide.md#run-the-backend). The forms use presets, role links are public, and admin changes are temporary. The preview does not access backend accounts or sessions.
 
@@ -145,6 +145,12 @@ All API routes use /api. Use JSON, consistent errors, appropriate status codes a
 | GET | /api/games/tic-tac-toe/stats | own solo totals |
 | POST | /api/games/tic-tac-toe/rounds | newest login; start or rematch |
 | POST | /api/games/tic-tac-toe/rounds/{round_id}/moves | owning session; cell and occupied count (ply) |
+| POST | /api/games/tic-tac-toe/private/create | issue a one-use invitation |
+| POST | /api/games/tic-tac-toe/private/join | redeem code; start for both newest sessions |
+| POST | /api/games/tic-tac-toe/private/sync | own room, presence and private totals; no login renewal |
+| POST | /api/games/tic-tac-toe/private/move | participant; room_id, number, cell and ply |
+| POST | /api/games/tic-tac-toe/private/rematch | participant vote by room_id and number |
+| POST | /api/games/tic-tac-toe/private/leave | participant closes room by room_id and number |
 | GET | /api/admin/users | admin; paginated safe user directory |
 | POST | /api/admin/users | admin; create a pending player and one-time setup link |
 | PATCH | /api/admin/users/{user_id} | admin; allowlisted plan and status changes for player accounts only |
@@ -164,7 +170,7 @@ Player: dashboard, game, own profile (username, email, phone if present, current
 Admin: separate admin dashboard reached after login with the same authentication service; user list/search, create account, update player plan/status, initiate password reset, session history and audit logs.
 Admin view must never show secrets. Backend denies unauthorized data access even if someone types an admin URL.
 
-## 8. Five development stages and acceptance criteria
+## 8. Development stages and acceptance criteria
 
 ### Stage 1 — Frontend prototype (implemented and validated)
 - Scaffold React + Vite (JavaScript), routes, reusable form components, and original gaming style.
@@ -226,6 +232,12 @@ Stage 5 merged into local main at b7a7ec1. See the [outcomes](specs/06-dockeriza
 
 Prepare read-only CI for native tests, migrations, production build, Docker browser checks, persistence and image scanning. Distinguish a local rehearsal from hosted evidence. Confirm the destination, history and visibility before any publication. Image releases and public hosting remain separate.
 
+### Stage 8 — Private Tic-Tac-Toe
+
+[Requirements](specs/08-private-matches/spec.md) · [Plan](specs/08-private-matches/plan.md) · [Tasks](specs/08-private-matches/tasks.md)
+
+Extend Stage 5 with private matches in separate browser profiles on one computer. Host starts; mutually accepted rematches alternate marks. Session-bound private_rooms store the board, hashed invitation, presence times and rematch vote. Each completed round writes two private_results keyed by room, round number and account. Unfinished rounds never score.
+
 ## 9. Proposed repository structure
 
     gaming-api-project/
@@ -243,6 +255,9 @@ Prepare read-only CI for native tests, migrations, production build, Docker brow
         03-api-integration/
         04-testing/
         05-gaming-mvp/
+        06-dockerization/
+        07-github-ci/
+        08-private-matches/
       frontend/
         src/
         package.json

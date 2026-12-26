@@ -79,8 +79,20 @@ def statistics(db: DB, principal: Principal) -> Totals:
 def start_round(data: Solo | Local, db: DB, principal: Principal) -> Position:
     """Start or rematch. Only a successful start ends older active sessions."""
     user, current = principal
+    prepare_start(db, current)
+    game = GameRound(
+        round_id=uuid4().hex,
+        session_id=current.session_id,
+        board=".........",
+        difficulty=data.difficulty if isinstance(data, Solo) else None,
+    )
+    db.add(game)
+    return position(db, user.user_id, game)
+
+
+def prepare_start(db, current):
     stamp = sessions.now()
-    own = LoginSession.user_id == user.user_id
+    own = LoginSession.user_id == current.user_id
     active = (own, LoginSession.ended_at.is_(None), LoginSession.expires_at > stamp)
     # The shared immediate transaction serializes logins, starts and moves.
     newest = db.scalar(
@@ -102,14 +114,6 @@ def start_round(data: Solo | Local, db: DB, principal: Principal) -> Position:
             GameRound.session_id.in_(select(LoginSession.session_id).where(own)),
         )
     )
-    game = GameRound(
-        round_id=uuid4().hex,
-        session_id=current.session_id,
-        board=".........",
-        difficulty=data.difficulty if isinstance(data, Solo) else None,
-    )
-    db.add(game)
-    return position(db, user.user_id, game)
 
 
 @router.post("/rounds/{round_id}/moves")
