@@ -72,20 +72,23 @@ The HTTP demo starts a temporary local API on port 18423 and prints sanitized su
 2. Check [health through Vite](http://127.0.0.1:5173/api/health) for OK. [Sign in](http://127.0.0.1:5173/login) with a synthetic player. Both plans can open Tic-Tac-Toe. Solo starts as X; Easy plays randomly, Normal wins or blocks, Hard plays optimally. Finish a round and sign in again to check the combined record.
 3. Try Two players on one device. Select squares 1, 4, 2, 5, 3 (numbered left to right). X wins across the top. Rematch retains the score; leaving resets it. Refreshing abandons unfinished play without scoring.
 4. Sign into the same account in two browser profiles. Opening setup signs out neither. Start on the older login should fail with 409. Start on the newer login ends the older session; refresh the older profile to see Login. Admin Sessions shows “New game on another device”.
-5. After changes run [verification](#stage-5-verification) and review the [report](http://127.0.0.1:5173/report.html). For a standalone production build run `npm run build` in frontend; output is in dist, not a deployed server.
+5. After changes run [verification](#verification-report) and review the [report](http://127.0.0.1:5173/report.html). For a standalone production build run `npm run build` in frontend; output is in dist, not a deployed server.
 
-## Stage 5 verification
+## Verification report
 
-After the backend and frontend installations above, from the project root:
+To inspect the saved results without installing anything, open [report.html](../frontend/report.html) from a local checkout. Keep [verification-results.js](../frontend/verification-results.js) beside it. Select **API** and search for **knockout cup** to see the expected and actual outcomes. GitHub displays the source, not the interactive report.
+
+To regenerate the report after installing the backend and frontend, run from the project root:
 
     cd frontend
     npx playwright install chromium webkit firefox
     cd ..
     backend/.venv/bin/python backend/verify.py
+    node frontend/browser/report.mjs
 
 This runs Pytest, Vitest, a production build and the six browser/width combinations sequentially. Keep ports 18423 and 15173 free. Each engine uses a temporary database and a test-only clock; the normal API keeps its 15-minute idle and 8-hour absolute limits. To inspect one engine separately after building, run e.g. `backend/.venv/bin/python backend/demo.py --browser webkit`.
 
-Open [report.html](../frontend/report.html) directly with [verification-results.js](../frontend/verification-results.js) beside it, or visit http://127.0.0.1:5173/report.html with Vite running. The verifier replaces the sanitized results snapshot and exits nonzero for failures or missed checks. Filter by group, viewport, outcome or text. Report rows include summary checks and are not a count of unique unit tests.
+With Vite running, you can also open [the report in your browser](http://127.0.0.1:5173/report.html). The verifier replaces the sanitized results snapshot and exits nonzero for failures or missed checks. Filter by group, viewport, outcome or text. Report rows include summary checks and are not a count of unique unit tests.
 
 Protected screens now use the server's remaining time. GET /api/auth/me returns remaining_ms; background timer and resume checks send renew=false. The UI hides private content on page hide, checks before restoring it, and returns to Login on expiry without a click. A check never sends a logout that could end a newer session. If a passive request fails, the UI returns to Login without claiming server-side revocation.
 
@@ -163,9 +166,9 @@ For maintainers with frontend dependencies and Playwright Chromium installed, le
 
 ### What CI checks
 
-- Pull requests targeting main and pushes to main: install dependencies, verify migrations, run Pytest and Vitest, and build the UI. A second job checks the Docker app with Chromium and scans the actual running images for High and Critical findings.
+- Pull requests targeting main and pushes to main: install dependencies, verify migrations, run Pytest and Vitest, and build the UI. A second job checks the Docker app, private matches and a four-account tournament with Chromium, and scans the running images for High and Critical findings.
 - Manual run: choose **Actions → Pixel Arena CI → Run workflow**. This adds Chromium, Firefox and WebKit at both widths plus the offline report checks. It does not publish anything.
-- To rehearse locally, follow the native setup and [full verification](#stage-5-verification) above. With Docker running and port 18080 free, run `node frontend/browser/compose.mjs --scan` from the root. The scanner downloads the advisory database once, then examines both image archives offline. A failed database download, scanner error or High/Critical finding fails the check. Review the package and fixed version, update the image, and repeat the check rather than ignoring the failure.
+- To rehearse locally, follow the native setup and [full verification](#verification-report) above. With Docker running and port 18080 free, run `node frontend/browser/compose.mjs --scan` from the root. The scanner downloads the advisory database once, then examines both image archives offline. A failed database download, scanner error or High/Critical finding fails the check. Review the package and fixed version, update the image, and repeat the check rather than ignoring the failure.
 
 ## Private matches (Stage 8)
 

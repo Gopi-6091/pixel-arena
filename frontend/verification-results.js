@@ -1,5 +1,5 @@
 window.verification = {
-  "date": "2026-12-26T09:57:08+00:00",
+  "date": "2026-12-26T10:24:02+00:00",
   "rows": [
     {
       "group": "Suites",
@@ -86,6 +86,78 @@ window.verification = {
       "title": "Passive session checks",
       "expected": "No idle renewal on resume",
       "actual": "1 ms remaining, then 401; other device remained active",
+      "status": "Pass",
+      "width": null
+    },
+    {
+      "group": "API",
+      "title": "Private match and rematch",
+      "expected": "Reject illegal turns and swap marks after mutual consent",
+      "actual": "Invalid moves rejected; win and draw retained across logins",
+      "status": "Pass",
+      "width": null
+    },
+    {
+      "group": "API",
+      "title": "Private room deadlines",
+      "expected": "Expire invitations and abandoned rooms without scoring",
+      "actual": "Late join rejected; passive sync did not extend login",
+      "status": "Pass",
+      "width": null
+    },
+    {
+      "group": "API",
+      "title": "Private session ownership",
+      "expected": "Only the newest login may join",
+      "actual": "Stale login denied; replacement session could not close the room",
+      "status": "Pass",
+      "width": null
+    },
+    {
+      "group": "API",
+      "title": "Invitation replacement and reconnect",
+      "expected": "Invalidate the old code and clear the countdown on return",
+      "actual": "Old code rejected; warning cleared; timeout awarded no points",
+      "status": "Pass",
+      "width": null
+    },
+    {
+      "group": "API",
+      "title": "Backup code rotation",
+      "expected": "Require confirmation and invalidate old codes, links and sessions",
+      "actual": "Both sessions revoked; code reuse and pending link rejected",
+      "status": "Pass",
+      "width": null
+    },
+    {
+      "group": "API",
+      "title": "Suspended account recovery",
+      "expected": "Prevent a backup code from bypassing suspension",
+      "actual": "Recovery rejected with 422",
+      "status": "Pass",
+      "width": null
+    },
+    {
+      "group": "API",
+      "title": "Knockout cup and rival records",
+      "expected": "Advance two semifinal winners and share titles only by consent",
+      "actual": "One champion; opt-out removed ranking; replay order matched",
+      "status": "Pass",
+      "width": null
+    },
+    {
+      "group": "API",
+      "title": "Cup expiry and cancellation",
+      "expected": "Reject an expired invitation and close a cancelled lobby",
+      "actual": "Late join returned 404; cancelled cup no longer visible",
+      "status": "Pass",
+      "width": null
+    },
+    {
+      "group": "API",
+      "title": "Solo replay retention",
+      "expected": "Keep 30 completed rounds and stop recording at victory",
+      "actual": "31 rounds played; 30 retained; winning replay ended at move five",
       "status": "Pass",
       "width": null
     },

@@ -6,3 +6,6 @@ Extend the single SQLite database with Alembic. Use immediate transactions for c
 - Private records keep their two account-linked result rows for lifetime totals. A replay is an independent copy per participant so pruning one player's history does not prune a rival's history.
 - A recoverable account must already have generated codes. Code generation requires a session and password; redemption does not require login. A successful password reset by either route revokes all backup codes.
 - Wi-Fi uses its own Docker project and cookie. Publish only the chosen private IPv4 interface on port 8443. Never automatically trust the temporary CA on the host or another device.
+
+## Final reporting pass
+Keep the existing verification workflow. Expose the nine private-match, recovery, history and cup API tests already in Pytest as individually searchable report rows, without counting them as additional tests. Verify filtering and reset against the regenerated snapshot at both widths in all three engines.

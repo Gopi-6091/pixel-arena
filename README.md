@@ -1,12 +1,14 @@
 # Pixel Arena
 
+[![Pixel Arena CI](https://github.com/Gopi-6091/pixel-arena/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Gopi-6091/pixel-arena/actions/workflows/ci.yml)
+
 Play Tic-Tac-Toe solo, share a board or challenge friends in private series and four-player cups. Review replays and head-to-head results.
 
 **Stages 1–8:** [Watch the demo](docs/Pixel-Arena-Walkthrough.mp4) · [Slides](docs/Pixel-Arena-Walkthrough.pptx) · [PDF](docs/Pixel-Arena-Walkthrough.pdf)
 
 ## Project stages
 
-Each stage links to its requirements, plan and test results.
+[Stage 10 test results](specs/10-launch-features/tasks.md) · [Run the interactive report](docs/guide.md#verification-report) · [API changes](specs/10-launch-features/api.md)
 
 | Stage | What we built |
 | --- | --- |
@@ -23,7 +25,7 @@ Each stage links to its requirements, plan and test results.
 
 ## Run locally
 
-With Docker running, open a terminal in the project folder:
+Local demo only. With Docker running, open a terminal in the project folder:
 
 ```sh
 docker compose up --build -d --wait

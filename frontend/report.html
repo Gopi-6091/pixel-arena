@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Pixel Arena · MVP checks</title>
+    <title>Pixel Arena · Verification report</title>
     <style>
       * {
         box-sizing: border-box;
@@ -199,12 +199,12 @@
   <body>
     <main>
       <header>
-        <b>◆ Pixel Arena &nbsp; / &nbsp; Stage 05</b><time></time>
+        <b>◆ Pixel Arena &nbsp; / &nbsp; Stage 10</b><time></time>
       </header>
-      <h1>Gameplay &amp; session checks</h1>
+      <h1>Pixel Arena test results</h1>
       <p>
-        Recorded results from isolated local runs. Each browser scenario is
-        checked at two widths. Suite totals include the individual API cases.
+        Local verification across three browser engines and two screen widths.
+        The API rows are included in the Pytest total, not additional tests.
       </p>
       <section aria-label="Run totals"></section>
       <form role="search">
@@ -230,7 +230,7 @@
         <button type="reset">Clear</button>
       </form>
       <output aria-live="polite"
-        >No results loaded. Run the Stage 5 verifier.</output
+        >No results loaded. Run the project verifier.</output
       >
       <table>
         <thead>
@@ -247,10 +247,10 @@
     </main>
     <script src="./verification-results.js"></script>
     <script>
-      const { date, rows } = window.verification;
+      const { date, rows } = window.verification ?? { rows: [] };
       const find = (selector) => document.querySelector(selector);
       const classes = { Pass: "pass", Fail: "fail", "Not run": "skip" };
-      find("time").textContent = new Date(date).toLocaleString();
+      if (date) find("time").textContent = new Date(date).toLocaleString();
       for (const group of new Set(rows.map((row) => row.group)))
         find("#group").add(new Option(group, group));
       for (const label of ["Checks", ...Object.keys(classes)]) {
@@ -267,6 +267,7 @@
         find("section").append(box);
       }
       function render() {
+        if (!rows.length) return;
         const term = find("input").value.trim().toLowerCase();
         const selected = rows.filter(
           (row) =>

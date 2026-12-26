@@ -119,6 +119,51 @@ API = {
         "No idle renewal on resume",
         "1 ms remaining, then 401; other device remained active",
     ),
+    "private_match": (
+        "Private match and rematch",
+        "Reject illegal turns and swap marks after mutual consent",
+        "Invalid moves rejected; win and draw retained across logins",
+    ),
+    "private_timeouts": (
+        "Private room deadlines",
+        "Expire invitations and abandoned rooms without scoring",
+        "Late join rejected; passive sync did not extend login",
+    ),
+    "private_session_boundaries": (
+        "Private session ownership",
+        "Only the newest login may join",
+        "Stale login denied; replacement session could not close the room",
+    ),
+    "replace_private_invite_and_presence": (
+        "Invitation replacement and reconnect",
+        "Invalidate the old code and clear the countdown on return",
+        "Old code rejected; warning cleared; timeout awarded no points",
+    ),
+    "recovery_codes": (
+        "Backup code rotation",
+        "Require confirmation and invalidate old codes, links and sessions",
+        "Both sessions revoked; code reuse and pending link rejected",
+    ),
+    "suspension_blocks_backup_reset": (
+        "Suspended account recovery",
+        "Prevent a backup code from bypassing suspension",
+        "Recovery rejected with 422",
+    ),
+    "knockout_and_replays": (
+        "Knockout cup and rival records",
+        "Advance two semifinal winners and share titles only by consent",
+        "One champion; opt-out removed ranking; replay order matched",
+    ),
+    "cup_expiry_and_cancellation": (
+        "Cup expiry and cancellation",
+        "Reject an expired invitation and close a cancelled lobby",
+        "Late join returned 404; cancelled cup no longer visible",
+    ),
+    "solo_history_limit": (
+        "Solo replay retention",
+        "Keep 30 completed rounds and stop recording at victory",
+        "31 rounds played; 30 retained; winning replay ended at move five",
+    ),
     "history_and_audit_accuracy": (
         "History accuracy",
         "Duration stops at logout; only committed edits logged",

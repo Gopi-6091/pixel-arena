@@ -36,3 +36,9 @@ From the repository root with Chromium installed and port 18081 free, use a new 
 ## Remaining real-device acceptance
 
 Use the [trusted Wi-Fi guide](../../docs/guide.md#optional-trusted-wi-fi). Verify the CA fingerprint independently, join from another physical device, complete a series, reconnect after disabling Wi-Fi briefly, and remove trust afterward. With VoiceOver, confirm that turn changes, winning result, focused first cell after rematch, current replay cell and ranking preference are understandable without sight. Do not claim physical-device compatibility or accessibility certification before this review.
+
+## Final report update
+The original 80-row run above predates the reporting pass. The regenerated [local report](../../frontend/report.html) now shows nine additional, previously bundled API outcomes for private rooms, cups, recovery and replays. No additional tests are implied by the row count.
+
+- `backend/.venv/bin/python backend/verify.py`: 89/89 rows passed, including 42 Pytest and 17 Vitest tests within the suite summaries and a successful production build.
+- `node frontend/browser/report.mjs`: API filtering, knockout search and reset passed in Chromium, WebKit and Firefox at 375 and 1280 px. A separate Chromium check blocked the snapshot and confirmed the missing-results message without a JavaScript exception.
