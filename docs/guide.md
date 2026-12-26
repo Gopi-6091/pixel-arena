@@ -159,7 +159,7 @@ For maintainers with frontend dependencies and Playwright Chromium installed, le
 
 [CI workflow](../.github/workflows/ci.yml) · [Requirements](../specs/07-github-ci/spec.md) · [Design](../specs/07-github-ci/plan.md) · [Verification results](../specs/07-github-ci/tasks.md)
 
-[Gopi-6091/pixel-arena](https://github.com/Gopi-6091/pixel-arena) is private. See [Actions runs](https://github.com/Gopi-6091/pixel-arena/actions) for current results. The publication snapshot excludes local Git author metadata. Commit IDs in the stage history refer to the original development repository. CI runs tests and image checks only; it does not publish containers or host the app.
+[Gopi-6091/pixel-arena](https://github.com/Gopi-6091/pixel-arena) is public. The game itself is not publicly hosted. See [Actions runs](https://github.com/Gopi-6091/pixel-arena/actions) for current results. The publication snapshot excludes local Git author metadata. Commit IDs in the stage history refer to the original development repository. CI runs tests and image checks only; it does not publish containers or host the app.
 
 ### What CI checks
 

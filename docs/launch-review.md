@@ -12,7 +12,7 @@
 
 Pixel Arena asks for an account before the first move. Its friend flow asks for **two** accounts and browser profiles on one machine. Passing the device is easier. Saved private results and alternating starts help, but aggregate totals cannot answer “Who is ahead between us?” That is the most promising gap to test. More themes or a global leaderboard would not remove the current friction.
 
-For a reviewer, the strongest evidence is a real failure case: submit the winning move twice, record one win. Pair that with the reconnect demo. Lead with the [64-second film](Pixel-Arena-Walkthrough.mp4), then use the [slides](Pixel-Arena-Walkthrough.pdf) for the engineering story. Both cover Stages 1–8; [Stage 9](../specs/09-demo-readiness/tasks.md) has separate results. The repository is private, so send approved files directly rather than promising access through a private link.
+For a reviewer, the strongest evidence is a real failure case: submit the winning move twice, record one win. Pair that with the reconnect demo. Lead with the [64-second film](Pixel-Arena-Walkthrough.mp4), then use the [slides](Pixel-Arena-Walkthrough.pdf) for the engineering story. Both cover Stages 1–8; [Stage 9](../specs/09-demo-readiness/tasks.md) has separate results. The repository is now public; these files are available from the README.
 
 ## Release priorities
 
