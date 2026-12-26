@@ -10,15 +10,15 @@ from fastapi.responses import JSONResponse
 from pydantic import SecretStr
 from sqlalchemy import select
 
+from . import cups, history, recovery, sessions
 from . import schemas as s
-from . import sessions
 from .accounts import AccountError, create_player
 from .admin import router as admin_router
 from .database import make_engine
 from .dependencies import COOKIE, DB, Active, Principal, authenticated, profile
 from .games import router as games_router
-from .rooms import router as rooms_router
 from .models import User
+from .rooms import router as rooms_router
 from .security import hash_password, verify_password
 
 
@@ -49,6 +49,9 @@ app = FastAPI(
 
 DUMMY = hash_password(SecretStr(token_urlsafe()))
 LIMITED = {
+    "/api/auth/recovery-codes",
+    "/api/auth/recover",
+    "/api/games/tic-tac-toe/cups/join",
     "/api/games/tic-tac-toe/private/join",
     "/api/auth/login",
     "/api/auth/register",
@@ -152,7 +155,7 @@ def me(db: DB, active: Active, renew: bool = True) -> s.SessionProfile:
 @api.post("/auth/logout")
 def logout(response: Response, principal: Principal) -> s.Message:
     sessions.end(principal[1], sessions.now())
-    response.delete_cookie(COOKIE, httponly=True)
+    response.delete_cookie(COOKIE, httponly=True, secure=COOKIE.startswith("__Host-"))
     return s.Message(message="Signed out.")
 
 
@@ -171,4 +174,7 @@ def games(principal: Principal) -> list[s.Game]:
 api.include_router(admin_router)
 api.include_router(games_router)
 api.include_router(rooms_router)
+api.include_router(recovery.router)
+api.include_router(history.router)
+api.include_router(cups.router)
 app.include_router(api)

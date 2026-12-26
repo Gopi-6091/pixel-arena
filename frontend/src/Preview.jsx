@@ -1,3 +1,4 @@
+import { wifi } from "./League";
 import { Link } from "react-router-dom";
 import { ArrowRight, Bot, Users, Link2 } from "lucide-react";
 import "./preview.css";
@@ -25,8 +26,10 @@ export default function Preview() {
           <li>
             <Link2 aria-hidden="true" />
             <div>
-              <b>Private match</b>Use two accounts in separate browser profiles
-              on this computer.
+              <b>Private match</b>
+              {wifi
+                ? "Invite another account on this trusted Wi-Fi."
+                : "Use two accounts in separate browser profiles on this computer."}
             </div>
           </li>
         </ul>

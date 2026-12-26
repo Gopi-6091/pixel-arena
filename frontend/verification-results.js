@@ -1,11 +1,11 @@
 window.verification = {
-  "date": "2026-12-23T06:46:39+00:00",
+  "date": "2026-12-26T09:57:08+00:00",
   "rows": [
     {
       "group": "Suites",
       "title": "Pytest",
       "expected": "All tests pass",
-      "actual": "33 passed; exit 0",
+      "actual": "42 passed; exit 0",
       "status": "Pass",
       "width": null
     },
@@ -53,7 +53,7 @@ window.verification = {
       "group": "API",
       "title": "Registration and roles",
       "expected": "Free only; anonymous 401, player 403",
-      "actual": "17 operations; invalid 422, duplicate 409, role checks matched",
+      "actual": "33 operations; invalid 422, duplicate 409, role checks matched",
       "status": "Pass",
       "width": null
     },
@@ -101,7 +101,7 @@ window.verification = {
       "group": "Suites",
       "title": "Vitest",
       "expected": "All tests pass",
-      "actual": "13 passed; exit 0",
+      "actual": "17 passed; exit 0",
       "status": "Pass",
       "width": null
     },

@@ -3,10 +3,10 @@ from hashlib import sha256
 from secrets import token_urlsafe
 from uuid import uuid4
 
-from sqlalchemy import func, select, update
+from sqlalchemy import delete, func, select, update
 from sqlalchemy.orm import Session
 
-from .models import LoginSession, SetupToken, User
+from .models import LoginSession, RecoveryCode, SetupToken, User
 from .security import hash_password
 
 IDLE = timedelta(minutes=15)
@@ -61,6 +61,8 @@ def start(db, user, previous):
 
 
 def revoke(db, user_id, reason):
+    if reason == "reset":
+        db.execute(delete(RecoveryCode).where(RecoveryCode.user_id == user_id))
     stamp = now()
     db.execute(
         update(LoginSession)

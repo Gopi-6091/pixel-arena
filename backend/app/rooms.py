@@ -12,7 +12,8 @@ from sqlalchemy import func, or_, select
 from . import sessions, tictactoe
 from .dependencies import DB, Active, Principal
 from .games import Move, Totals, prepare_start
-from .models import LoginSession, PrivateResult, PrivateRoom
+from .history import record
+from .models import Cup, LoginSession, PrivateResult, PrivateRoom, Seat, User
 from .schemas import Input
 
 router = APIRouter(prefix="/games/tic-tac-toe/private", tags=["Private matches"])
@@ -34,6 +35,9 @@ class Turn(Round, Move):
 
 class State(BaseModel):
     stats: Totals
+    opponent: str | None = None
+    series: Totals | None = None
+    cup: str | None = None
     room_id: str | None = None
     number: int = 0
     code: str | None = None
@@ -57,6 +61,9 @@ def live(db, room):
         if room.guest
         else room.expires <= now
     )
+    if room.cup_id:
+        cup = db.get(Cup, room.cup_id)
+        expired |= cup.cancelled or (cup.champion is None and cup.expires <= now)
     for sid in (room.host, room.guest):
         if sid:
             record = db.get(LoginSession, sid)
@@ -85,6 +92,26 @@ def mark(room, sid):
     return "X" if (room.host == sid) == (room.number % 2 == 1) else "O"
 
 
+def series(db, room, uid):
+    counts = dict(
+        db.execute(
+            select(PrivateResult.outcome, func.count())
+            .where(PrivateResult.room_id == room.room_id, PrivateResult.user_id == uid)
+            .group_by(PrivateResult.outcome)
+        ).all()
+    )
+    return Totals(**{key: counts.get(key, 0) for key in ("wins", "losses", "draws")})
+
+
+def finished(db, room):
+    score = series(db, room, db.get(LoginSession, room.host).user_id)
+    return max(score.wins, score.losses) >= 2
+
+
+def participant(db, sid):
+    return db.get(User, db.get(LoginSession, sid).user_id)
+
+
 def state(db, current, room=None, code=None):
     counts = dict(
         db.execute(
@@ -109,6 +136,11 @@ def state(db, current, room=None, code=None):
         room_id=room.room_id,
         number=room.number,
         joined=bool(room.guest),
+        opponent=participant(db, room.guest if sid == room.host else room.host).username
+        if room.guest
+        else None,
+        series=series(db, room, current.user_id) if room.guest else None,
+        cup=("Final" if room.final else "Semifinal") if room.cup_id else None,
         invite_seconds=None
         if room.guest
         else max(0, ceil((room.expires - now).total_seconds())),
@@ -157,6 +189,7 @@ def new_invitation(db, current):
         host=current.session_id,
         host_seen=now,
         number=1,
+        moves="",
         expires=now + timedelta(minutes=10),
         board=".........",
     )
@@ -220,6 +253,8 @@ def move(data: Turn, db: DB, principal: Principal) -> State:
         or mark(room, current.session_id) != "XO"[data.ply % 2]
     ):
         raise HTTPException(409, "Not a legal move.")
+    if room.moves is not None:
+        room.moves += str(data.cell)
     room.board = tictactoe.play(room.board, data.cell, None)
     result, _ = tictactoe.outcome(room.board)
     if result:
@@ -229,14 +264,26 @@ def move(data: Turn, db: DB, principal: Principal) -> State:
                 if result == "draw"
                 else ("wins" if mark(room, sid) == result else "losses")
             )
+            rival = participant(db, room.guest if sid == room.host else room.host)
+            uid = db.get(LoginSession, sid).user_id
+            record(db, uid, rival.username, mark(room, sid), room.moves, result)
             db.add(
                 PrivateResult(
                     room_id=room.room_id,
                     number=room.number,
-                    user_id=db.get(LoginSession, sid).user_id,
+                    user_id=uid,
                     outcome=outcome,
                 )
             )
+        room.moves = None
+        if room.cup_id and result != "draw" and finished(db, room):
+            winner = participant(
+                db, room.host if mark(room, room.host) == result else room.guest
+            )
+            if room.final:
+                db.get(Cup, room.cup_id).champion = winner.user_id
+            else:
+                db.get(Seat, (room.cup_id, winner.user_id)).finalist = True
     return state(db, current, room)
 
 
@@ -244,6 +291,8 @@ def move(data: Turn, db: DB, principal: Principal) -> State:
 def rematch(data: Round, db: DB, principal: Principal) -> State:
     current = principal[1]
     room = require_room(db, current, data)
+    if finished(db, room):
+        raise HTTPException(409, "Series complete.")
     if not tictactoe.outcome(room.board)[0]:
         raise HTTPException(409, "Finish this round first.")
     if room.vote and room.vote != current.session_id:
@@ -251,6 +300,7 @@ def rematch(data: Round, db: DB, principal: Principal) -> State:
         room.vote = None
         room.number += 1
         room.board = "........."
+        room.moves = ""
     else:
         room.vote = current.session_id
     return state(db, current, room)

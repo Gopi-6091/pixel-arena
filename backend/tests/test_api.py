@@ -65,7 +65,7 @@ def register(client):
 def test_contract_and_access(clients):
     admin, a, b = clients
     paths = a.get("/openapi.json").json()["paths"]
-    assert sum(map(len, paths.values())) == 24
+    assert sum(map(len, paths.values())) == 33
     for path, methods in paths.items():
         for operation in methods.values():
             public = path in {
@@ -73,6 +73,7 @@ def test_contract_and_access(clients):
                 AUTH + "register",
                 AUTH + "login",
                 AUTH + "complete-setup",
+                AUTH + "recover",
             }
             assert bool(operation.get("security")) != public
     assert a.get("/api/health").json() == {"message": "OK"}
@@ -517,3 +518,161 @@ def test_replace_private_invite_and_presence(clients, monkeypatch):
     now += timedelta(seconds=300)
     assert not room(host)["room_id"]
     assert not any(room(guest)["stats"].values())
+
+
+def test_recovery_codes(clients):
+    admin, a, b = clients
+    account = register(a)
+    for client in (a, b):
+        profile = login(client, account["username"], account["password"])
+    path = AUTH + "recovery-codes"
+    assert a.post(path, json={"password": token_urlsafe()}).status_code == 403
+    first, second = [
+        a.post(path, json={"password": account["password"]}).json()["codes"]
+        for _ in range(2)
+    ]
+    assert len(set(second)) == 5
+    password = token_urlsafe()
+
+    def reset(code):
+        return a.post(AUTH + "recover", json={"code": code, "password": password})
+
+    assert reset(first[0]).status_code == 422
+    link = admin.post(USERS + f"/{profile['user_id']}/reset-password", json={}).json()[
+        "link"
+    ]
+    response = reset(second[0])
+    assert response.status_code == 200 and password not in response.text
+    for client in (a, b):
+        assert client.get(AUTH + "me").status_code == 401
+    assert reset(second[0]).status_code == reset(second[1]).status_code == 422
+    assert (
+        a.post(
+            AUTH + "complete-setup",
+            json={"token": link.split("#")[-1], "password": token_urlsafe()},
+        ).status_code
+        == 422
+    )
+    login(a, account["username"], password)
+
+
+CUPS = "/api/games/tic-tac-toe/cups"
+HISTORY = "/api/games/tic-tac-toe/history"
+
+
+def series(a, b):
+    game = room(a)
+    key = {"room_id": game["room_id"], "number": 1}
+    assert game["mark"] == "X"
+    for i, cells in enumerate(([0, 3, 1, 4, 2], [3, 0, 4, 1, 8, 2])):
+        for ply, cell in enumerate(cells):
+            room((a, b)[(ply + i) % 2], "move", **key, cell=cell, ply=ply)
+        if not i:
+            room(a, "rematch", **key)
+            room(b, "rematch", **key)
+            key["number"] += 1
+    assert room(a)["series"]["wins"] == 2
+    room(b, "rematch", 409, **key)
+
+
+def test_knockout_and_replays(clients):
+    a, b, c = clients
+    d = TestClient(app, headers=HEADERS)
+    for client, name in zip((b, c, d), ("Beta", "Gamma", "Delta")):
+        secret = token_urlsafe()
+        assert (
+            client.post(
+                AUTH + "register",
+                json={
+                    "username": name,
+                    "email": name + "@example.test",
+                    "password": secret,
+                },
+            ).status_code
+            == 201
+        )
+        login(client, name, secret)
+    cup = a.post(CUPS + "/create").json()
+    key = {"cup_id": cup["cup_id"]}
+    assert b.post(CUPS + "/ready", json=key).status_code == 409
+    for client in (b, c, d):
+        assert (
+            client.post(CUPS + "/join", json={"code": cup["code"]}).status_code == 200
+        )
+    assert b.post(CUPS + "/cancel", json=key).status_code == 403
+
+    def play(host, guest):
+        assert host.post(CUPS + "/ready", json=key).json()["ready"]
+        assert guest.post(CUPS + "/ready", json=key).json()["playing"]
+        series(host, guest)
+
+    assert a.post(CUPS + "/ready", json=key).json()["ready"]
+    assert not a.post(CUPS + "/ready", json={**key, "ready": False}).json()["ready"]
+    play(a, b)
+    assert not c.get(HISTORY).json()["games"]
+    assert not b.get(CUPS).json()["eligible"]
+    play(c, d)
+    play(a, c)
+    assert d.get(CUPS).json()["champion"] == "Operator"
+    assert d.get(CUPS).json()["leaders"] == []
+    assert a.post(CUPS + "/consent", json={"visible": True}).json()["leaders"] == [
+        {"name": "Operator", "titles": 1}
+    ]
+    assert not a.post(CUPS + "/consent", json={"visible": False}).json()["leaders"]
+    data = a.get(HISTORY).json()
+    assert len(data["games"]) == 4
+    assert data["games"][0]["moves"] == "304182"
+    assert data["games"][0]["mark"] == "O"
+    assert [r["wins"] for r in data["rivals"]] == [2, 2]
+
+
+def test_solo_history_limit(clients, monkeypatch):
+    a, b, _ = clients
+    monkeypatch.setattr(tictactoe, "choice", min)
+    for _ in range(31):
+        game = a.post(ROUNDS, json={"mode": "solo", "difficulty": "easy"}).json()
+        for cell in (3, 4, 5):
+            game = move(a, game, cell).json()
+    data = a.get(HISTORY).json()
+    assert len(data["games"]) == 30
+    assert data["games"][0]["moves"] == "30415"
+    assert not data["rivals"]
+    assert b.get(HISTORY).status_code == 401
+
+
+def test_cup_expiry_and_cancellation(clients, monkeypatch):
+    a, b, _ = clients
+    data = register(b)
+    login(b, data["username"], data["password"])
+    now = sessions.now()
+    monkeypatch.setattr(sessions, "now", lambda: now)
+    first = a.post(CUPS + "/create").json()
+    now += timedelta(minutes=10)
+    assert b.post(CUPS + "/join", json={"code": first["code"]}).status_code == 404
+    second = a.post(CUPS + "/create").json()
+    assert b.post(CUPS + "/join", json={"code": second["code"]}).status_code == 200
+    assert (
+        a.post(CUPS + "/cancel", json={"cup_id": second["cup_id"]}).status_code == 200
+    )
+    assert b.get(CUPS).json()["cup_id"] is None
+
+
+def test_suspension_blocks_backup_reset(clients):
+    admin, a, _ = clients
+    data = register(a)
+    user = login(a, data["username"], data["password"])
+    code = a.post(AUTH + "recovery-codes", json={"password": data["password"]}).json()[
+        "codes"
+    ][0]
+    assert (
+        admin.patch(
+            USERS + "/" + str(user["user_id"]), json={"status": "suspended"}
+        ).status_code
+        == 200
+    )
+    assert (
+        a.post(
+            AUTH + "recover", json={"code": code, "password": token_urlsafe()}
+        ).status_code
+        == 422
+    )

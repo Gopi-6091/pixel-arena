@@ -1,0 +1,13 @@
+# Use scripts/wifi.sh to validate the bind address and generate a private demo CA.
+services:
+  api:
+    environment:
+      PIXEL_ARENA_COOKIE: __Host-arena_wifi
+      PIXEL_ARENA_ORIGIN: https://${ARENA_IP:?}:8443
+  web:
+    ports: !override
+      - "${ARENA_IP:?}:8443:8443"
+    volumes:
+      - "${ARENA_TLS:?}/server.pem:/etc/nginx/server.pem:ro"
+      - "${ARENA_TLS:?}/server.key:/etc/nginx/server.key:ro"
+      - "${ARENA_TLS:?}/nginx.conf:/etc/nginx/nginx.conf:ro"

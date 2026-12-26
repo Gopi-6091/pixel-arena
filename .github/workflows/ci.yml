@@ -73,3 +73,4 @@ jobs:
           trap 'docker compose down --volumes' EXIT
           docker compose up --build -d --wait
           node frontend/browser/private.mjs
+          node frontend/browser/league.mjs

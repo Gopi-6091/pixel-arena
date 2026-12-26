@@ -1,4 +1,6 @@
-# Pixel Arena · Pre-launch review
+# Pixel Arena · Stage 9 pre-launch review
+
+**Historical assessment.** [Stage 10](../specs/10-launch-features/tasks.md) adds opt-in trusted Wi-Fi, backup-code recovery, rivalries and cups. Public internet play remains out of scope.
 
 **Decision: show the local build and portfolio. Do not launch a public game service.** The demo can prove that two accounts finish a match, recover from a disconnect and swap turns without losing the score. It cannot bring a remote friend into a match. That distinction belongs in the first sentence of any pitch.
 

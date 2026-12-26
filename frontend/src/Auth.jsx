@@ -31,6 +31,7 @@ const fields = {
     },
   ],
   password: ["Password", LockKeyhole, "password", {}],
+  backup: ["Recovery code", LockKeyhole, "password", { autoComplete: "off" }],
   confirm: ["Confirm password", LockKeyhole, "password", {}],
 };
 export function IdentityFields() {
@@ -52,11 +53,12 @@ function Field({ name, login = false }) {
           type={type}
           required={name !== "phone_number"}
           {...attrs}
-          {...(secret && {
-            autoComplete: login ? "current-password" : "new-password",
-            minLength: login ? 1 : 15,
-            maxLength: 128,
-          })}
+          {...(secret &&
+            name !== "backup" && {
+              autoComplete: login ? "current-password" : "new-password",
+              minLength: login ? 1 : 15,
+              maxLength: 128,
+            })}
         />
       </div>
     </div>
@@ -107,6 +109,11 @@ export default function Auth({ mode, token }) {
             ...readIdentity(form),
             password: password.value,
           });
+        else if (mode === "recover")
+          await api("/auth/recover", {
+            code: form.elements.backup.value.trim(),
+            password: password.value,
+          });
         else
           await api("/auth/complete-setup", {
             token,
@@ -117,7 +124,9 @@ export default function Auth({ mode, token }) {
           state: {
             notice: register
               ? "Account created. Sign in to continue."
-              : "Password saved. Sign in to continue.",
+              : mode === "recover"
+                ? "Password saved. Sign in and generate new recovery codes."
+                : "Password saved. Sign in to continue.",
           },
         });
       }
@@ -139,7 +148,9 @@ export default function Auth({ mode, token }) {
             ? "Welcome back"
             : register
               ? "Create account"
-              : "Set password"}
+              : mode === "recover"
+                ? "Recover account"
+                : "Set password"}
         </h1>
         <p>
           Local only · Use synthetic data.
@@ -154,6 +165,7 @@ export default function Auth({ mode, token }) {
             ) : register ? (
               <IdentityFields />
             ) : null}
+            {mode === "recover" && <Field name="backup" />}
             <Field name="password" login={login} />
             {!login && <Field name="confirm" />}
             {login && (
@@ -161,7 +173,9 @@ export default function Auth({ mode, token }) {
                 className="forgot"
                 type="button"
                 onClick={() =>
-                  setError("Ask your administrator for a one-time reset link.")
+                  setError(
+                    "Use a recovery code below. Ask your administrator for a one-time reset link if you have none.",
+                  )
                 }
               >
                 Forgot password?
@@ -189,6 +203,8 @@ export default function Auth({ mode, token }) {
         <div className="switch">
           {login && (
             <>
+              <Link to="/recover">Use recovery code</Link>
+              <br />
               <Link to="/">Preview the game</Link> ·{" "}
             </>
           )}

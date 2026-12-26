@@ -1,6 +1,6 @@
 # Gaming Authentication API — Master Project Specification
 
-Version: 1.12 | Status: Stage 9 local demo and portfolio | Development method: Lightweight Markdown SDD
+Version: 1.13 | Status: Stage 10 trusted-device demo | Development method: Lightweight Markdown SDD
 
 **Historical Stage 1 checkpoint (2026-12-22):** Local commit `9c67327` delivers the Pixel Arena React/Vite preview. See the [verification record](specs/01-frontend/tasks.md) and [run instructions](docs/guide.md#run-the-backend). The forms use presets, role links are public, and admin changes are temporary. The preview does not access backend accounts or sessions.
 
@@ -244,6 +244,11 @@ Extend Stage 5 with private matches in separate browser profiles on one computer
 
 The root is a static preview; all play stays authenticated. Make lost invitations replaceable and show presence warnings. Include private matches in CI. Rivalry features and hosting are separate decisions.
 
+### Stage 10 — Rivalries and trusted devices
+[Requirements](specs/10-launch-features/spec.md) · [Plan](specs/10-launch-features/plan.md) · [Tasks](specs/10-launch-features/tasks.md)
+
+Allow explicitly enabled HTTPS on trusted private Wi-Fi for synthetic accounts only. Include backup-code recovery, participant-only records and replays, first-to-two series, private four-person cups, opt-in standings and accessibility checks. Defaults stay local; no public launch. See [API additions](specs/10-launch-features/api.md).
+
 ## 9. Proposed repository structure
 
     gaming-api-project/
@@ -265,6 +270,7 @@ The root is a static preview; all play stays authenticated. Make lost invitation
         07-github-ci/
         08-private-matches/
         09-demo-readiness/
+        10-launch-features/
       frontend/
         src/
         package.json

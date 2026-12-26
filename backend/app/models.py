@@ -127,6 +127,7 @@ class GameRound(Base):
         ForeignKey("login_sessions.session_id"), index=True
     )
     difficulty: Mapped[str | None]
+    moves: Mapped[str | None]
     board: Mapped[str]
     result: Mapped[str | None]
 
@@ -141,8 +142,11 @@ class PrivateRoom(Base):
     guest_seen: Mapped[datetime | None]
     expires: Mapped[datetime]
     number: Mapped[int]
+    moves: Mapped[str | None]
     board: Mapped[str]
     vote: Mapped[str | None]
+    cup_id: Mapped[int | None] = mapped_column(ForeignKey("cups.id"))
+    final: Mapped[bool | None]
 
 
 class PrivateResult(Base):
@@ -153,3 +157,43 @@ class PrivateResult(Base):
         ForeignKey("users.user_id"), primary_key=True, index=True
     )
     outcome: Mapped[str]
+
+
+class RecoveryCode(Base):
+    __tablename__ = "recovery_codes"
+    digest: Mapped[str] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.user_id"), index=True)
+
+
+class Replay(Base):
+    __tablename__ = "replays"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.user_id"), index=True)
+    opponent: Mapped[str]
+    mark: Mapped[str]
+    moves: Mapped[str]
+    result: Mapped[str]
+    played: Mapped[datetime]
+
+
+class RankingConsent(Base):
+    __tablename__ = "ranking_consent"
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.user_id"), primary_key=True)
+
+
+class Cup(Base):
+    __tablename__ = "cups"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    invite_hash: Mapped[str | None] = mapped_column(unique=True)
+    expires: Mapped[datetime]
+    cancelled: Mapped[bool] = mapped_column(default=False)
+    champion: Mapped[int | None] = mapped_column(ForeignKey("users.user_id"))
+
+
+class Seat(Base):
+    __tablename__ = "cup_seats"
+    cup_id: Mapped[int] = mapped_column(ForeignKey("cups.id"), primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.user_id"), primary_key=True)
+    position: Mapped[int]
+    ready: Mapped[str | None] = mapped_column(ForeignKey("login_sessions.session_id"))
+    finalist: Mapped[bool] = mapped_column(default=False)

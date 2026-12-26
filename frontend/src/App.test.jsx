@@ -260,3 +260,56 @@ test("preview explains the modes without loading accounts or offering moves", ()
   screen.getByText("Welcome back");
   expect(paths).toEqual([]);
 });
+
+test("replay is read-only and announces the actual move order", async () => {
+  const paths = open("/history", (url) =>
+    url.endsWith("/me")
+      ? [200, player]
+      : [
+          200,
+          {
+            rivals: [{ opponent: "Orbit", wins: 1, draws: 0, losses: 0 }],
+            games: [
+              {
+                opponent: "Orbit",
+                mark: "X",
+                moves: "03142",
+                result: "X",
+                played: "2026-12-26T01:00:00Z",
+              },
+            ],
+          },
+        ],
+  );
+  await screen.findByText("Next move");
+  click("Next move");
+  screen.getByText("Move 1 of 5 · X on cell 1");
+  click("Next move");
+  screen.getByText("Move 2 of 5 · O on cell 4");
+  click("Previous");
+  screen.getByText("Move 1 of 5 · X on cell 1");
+  expect(paths).toEqual(["/api/auth/me", "/api/games/tic-tac-toe/history"]);
+});
+
+test("rankings roll back consent when the server rejects the change", async () => {
+  open("/cups", (url, method) =>
+    url.endsWith("/me")
+      ? [200, player]
+      : method === "GET"
+        ? [200, { cup_id: null, players: [], leaders: [], visible: false }]
+        : [409, { detail: "Change rejected" }],
+  );
+  const input = await screen.findByRole("checkbox");
+  fireEvent.click(input);
+  await screen.findByText("Change rejected");
+  expect(input.checked).toBe(false);
+});
+
+test("unauthenticated users never load a bracket or replay", async () => {
+  for (const path of ["/cups", "/history"]) {
+    const paths = open(path, () => [401, { detail: "Sign in required." }]);
+    await screen.findByText("Welcome back");
+    expect(paths).toEqual(["/api/auth/me"]);
+    cleanup();
+  }
+});

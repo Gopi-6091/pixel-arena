@@ -7,6 +7,7 @@ from sqlalchemy import delete, func, select, update
 
 from . import sessions, tictactoe
 from .dependencies import DB, Principal
+from .history import record
 from .models import GameRound, LoginSession
 from .schemas import Input
 
@@ -84,6 +85,7 @@ def start_round(data: Solo | Local, db: DB, principal: Principal) -> Position:
         round_id=uuid4().hex,
         session_id=current.session_id,
         board=".........",
+        moves="",
         difficulty=data.difficulty if isinstance(data, Solo) else None,
     )
     db.add(game)
@@ -129,8 +131,24 @@ def make_move(round_id: str, data: Move, db: DB, principal: Principal) -> Positi
         or data.ply != 9 - game.board.count(".")
     ):
         raise HTTPException(409, "This move is no longer valid.")
+    before = game.board
     game.board = tictactoe.play(game.board, data.cell, game.difficulty)
+    if game.difficulty and game.moves is not None:
+        game.moves += str(data.cell)
+        game.moves += "".join(
+            str(i) for i in range(9) if i != data.cell and before[i] != game.board[i]
+        )
     game.result, line = tictactoe.outcome(game.board)
+    if game.result and game.difficulty:
+        record(
+            db,
+            user.user_id,
+            "Computer · " + game.difficulty,
+            "X",
+            game.moves,
+            game.result,
+        )
+        game.moves = None
     if game.result and game.difficulty is None:
         db.delete(game)
     return position(db, user.user_id, game, line)

@@ -1,6 +1,6 @@
 # Pixel Arena
 
-Play Tic-Tac-Toe against the computer, share a board, or invite a friend in another browser profile. Players can save solo and private scores, and admins can manage accounts and review sessions.
+Play Tic-Tac-Toe solo, share a board or challenge friends in private series and four-player cups. Review replays and head-to-head results.
 
 **Stages 1–8:** [Watch the demo](docs/Pixel-Arena-Walkthrough.mp4) · [Slides](docs/Pixel-Arena-Walkthrough.pptx) · [PDF](docs/Pixel-Arena-Walkthrough.pdf)
 
@@ -19,6 +19,7 @@ Each stage links to its requirements, plan and test results.
 | [7. GitHub Actions](specs/07-github-ci/) | Automated tests, builds and container security scans |
 | [8. Private matches](specs/08-private-matches/) | Invite links, reconnects and alternating rematches |
 | [9. Demo readiness](specs/09-demo-readiness/) | Game preview, invitation replacement and reconnect warnings |
+| [10. Rivalries](specs/10-launch-features/) | Trusted Wi-Fi, recovery codes, series, replays, knockout cups and rankings |
 
 ## Run locally
 
@@ -28,6 +29,6 @@ With Docker running, open a terminal in the project folder:
 docker compose up --build -d --wait
 ```
 
-[Preview the game](http://127.0.0.1:8080/) and register to play. Private matches need two browser profiles on this computer. Use synthetic data only. Stop with `docker compose down` to keep your scores.
+[Preview the game](http://127.0.0.1:8080/) and register to play. Use separate browser profiles or [trusted Wi-Fi](docs/guide.md#optional-trusted-wi-fi). Use synthetic data only. Stop with `docker compose down` to keep your scores.
 
 [Launch review](docs/launch-review.md) · [Setup and troubleshooting](docs/guide.md) · [Project specification](PROJECT_SPEC.md) · [Interview Q&A](docs/Pixel-Arena-Interview.docx)

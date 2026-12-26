@@ -1,3 +1,4 @@
+import { Backup, Cups, History, wifi } from "./League";
 import Preview from "./Preview";
 import Private from "./Private";
 import { useState, useEffect } from "react";
@@ -56,7 +57,12 @@ function Content({ data, path }) {
           <p>Email: {user.email}</p>
           {user.phone_number && <p>Phone: {user.phone_number}</p>}
           <p>Current plan: {user.plan}</p>
+          <Backup />
         </>
+      ) : path === "/history" ? (
+        <History />
+      ) : path === "/cups" ? (
+        <Cups />
       ) : path === "/private" ? (
         <Private />
       ) : path === "/game" ? (
@@ -77,6 +83,10 @@ function Content({ data, path }) {
               <ArrowRight />
             </Link>
           ))}
+          <nav className="league-links">
+            <Link to="/history">Rivals &amp; replays</Link>
+            <Link to="/cups">Cups &amp; rankings</Link>
+          </nav>
         </>
       )}
       {path !== "/dashboard" && (
@@ -109,7 +119,7 @@ export default function App({ setupToken }) {
   useEffect(() => {
     document.documentElement.scrollTop = 0;
   }, [path]);
-  const entry = ["/login", "/register", "/setup"].includes(path);
+  const entry = ["/login", "/register", "/setup", "/recover"].includes(path);
   return (
     <>
       <header>
@@ -117,15 +127,21 @@ export default function App({ setupToken }) {
           <Alien />
           Pixel Arena
         </Link>
-        <span className="demo">Local only</span>
+        <span className="demo">{wifi ? "Wi-Fi demo" : "Local only"}</span>
       </header>
       {path === "/" ? (
         <Preview />
       ) : entry ? (
         <Auth key={path} mode={path.slice(1)} token={setupToken} />
-      ) : ["/dashboard", "/profile", "/game", "/admin", "/private"].includes(
-          path,
-        ) ? (
+      ) : [
+          "/dashboard",
+          "/profile",
+          "/game",
+          "/admin",
+          "/private",
+          "/history",
+          "/cups",
+        ].includes(path) ? (
         <Protected key={path} path={path} />
       ) : (
         <main className="card page">

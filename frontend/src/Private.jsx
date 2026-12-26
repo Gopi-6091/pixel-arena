@@ -1,3 +1,4 @@
+import { wifi } from "./League";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { api } from "./api";
@@ -23,6 +24,8 @@ export default function Private() {
   const joined = game?.joined;
   const result = game?.result;
   const ply = game?.board.replaceAll(".", "").length;
+  const done =
+    game?.series && Math.max(game.series.wins, game.series.losses) >= 2;
   const mine = joined && game.mark === "XO"[ply % 2];
 
   useEffect(() => {
@@ -114,8 +117,11 @@ export default function Private() {
             <>
               <h2>Play a friend</h2>
               <p>
-                Use two accounts in separate browser profiles on this computer.
-                Reopen Private within five minutes to reconnect.
+                {wifi
+                  ? "Use separate accounts on the same trusted Wi-Fi."
+                  : "Use two accounts in separate browser profiles on this computer."}{" "}
+                First to two wins. Draws don’t score. Reopen Private within five
+                minutes to reconnect.
               </p>
               <button
                 className="primary"
@@ -189,14 +195,25 @@ export default function Private() {
               <div className="match-label">
                 Round {number} · You play {game.mark}
               </div>
-              <h2 role="status">{status}</h2>
+              <h2 role="status">
+                {done
+                  ? game.series.wins === 2
+                    ? "Series won!"
+                    : "Series lost"
+                  : status}
+              </h2>
+              <p>
+                {game.cup && game.cup + " · "}You {game.series.wins} :{" "}
+                {game.series.losses} {game.opponent} · First to 2
+              </p>
+              {game.cup && <Link to="/cups">View bracket →</Link>}
               {!offline && game.reconnect_seconds != null && (
                 <p>
                   Opponent not responding. Room closes in{" "}
                   {clock(game.reconnect_seconds)} unless they return.
                 </p>
               )}
-              {result && (
+              {result && !done && (
                 <button
                   className="primary"
                   disabled={busy || game.requested}
@@ -219,7 +236,7 @@ export default function Private() {
               disabled={busy}
               onClick={() => act("leave")}
             >
-              Leave room
+              {done ? "Close series" : "Leave room"}
             </button>
           )}
           <Score solo privateMatch score={game?.stats} />

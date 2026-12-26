@@ -30,7 +30,7 @@ From the repository root, with Python 3.13:
     python -m pytest -q
     python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --no-access-log
 
-Open http://127.0.0.1:8000/docs to inspect FastAPI. The 24 operations are documented at /openapi.json. Try GET /api/health. Use the app for passwords, not Swagger’s generated command previews. Stop with Ctrl+C. Tests use disposable databases.
+Open http://127.0.0.1:8000/docs to inspect FastAPI. The 33 operations are documented at /openapi.json. Try GET /api/health. Use the app for passwords, not Swagger’s generated command previews. Stop with Ctrl+C. Tests use disposable databases.
 
 Alembic creates an ignored backend/pixel-arena.sqlite3 with only Free and Premium. To choose another file, export PIXEL_ARENA_DB before migration and use the same environment for all commands. Relative paths resolve from backend/. The root [.env.example](../.env.example) is a reference, not loaded automatically by the native API. Keep custom database files outside Git.
 
@@ -68,7 +68,7 @@ The HTTP demo starts a temporary local API on port 18423 and prints sanitized su
 
 ## Stage 5 native demo
 
-1. If servers stopped, follow [backend](#run-the-backend) and [frontend](#run-the-preview) above in separate terminals. Existing installs can reuse dependencies; stop the old API before running `alembic upgrade head`. Keep the existing database. Expected revision: `a7ebc8e36e4c`.
+1. If servers stopped, follow [backend](#run-the-backend) and [frontend](#run-the-preview) above in separate terminals. Existing installs can reuse dependencies; stop the old API before running `alembic upgrade head`. Keep the existing database. Expected revision: `e180528f6c3b`.
 2. Check [health through Vite](http://127.0.0.1:5173/api/health) for OK. [Sign in](http://127.0.0.1:5173/login) with a synthetic player. Both plans can open Tic-Tac-Toe. Solo starts as X; Easy plays randomly, Normal wins or blocks, Hard plays optimally. Finish a round and sign in again to check the combined record.
 3. Try Two players on one device. Select squares 1, 4, 2, 5, 3 (numbered left to right). X wins across the top. Rematch retains the score; leaving resets it. Refreshing abandons unfinished play without scoring.
 4. Sign into the same account in two browser profiles. Opening setup signs out neither. Start on the older login should fail with 409. Start on the newer login ends the older session; refresh the older profile to see Login. Admin Sessions shows “New game on another device”.
@@ -179,3 +179,25 @@ For maintainers with frontend dependencies and Playwright Chromium installed, le
 Open the [local preview](http://127.0.0.1:8080/). The board is an example; sign in to play. Use Two players for a shared screen. Private matches require two different accounts in separate browser profiles on this computer, not a remote device.
 
 Refresh the waiting host page and choose **Replace invitation**. This cancels the previous invitation and creates a new ten-minute code. Once joined, turn off the guest profile’s network in browser developer tools. After roughly 15 seconds the host should see a countdown. Restore connectivity within five minutes and the warning clears on sync. The countdown estimates time from server contact, not whether someone is looking at the screen. Explicit logout, leave or authentication expiry can close the room sooner.
+
+## Stage 10 · Rivalries and trusted devices
+
+**Start locally:** run `docker compose up --build -d --wait` and [open Pixel Arena](http://127.0.0.1:8080/). The existing data volume upgrades in place. [Back up before upgrading](#backup-and-rehearse-a-restore). Use synthetic accounts only.
+
+- **Private series:** open Tic-Tac-Toe → Private match. First to two wins; draws add no wins. Both players agree to each rematch and swap marks. Leaving or timing out ends the series without awarding unfinished rounds. Existing completed rounds stay in the record.
+- **Rivals & replays:** view your lifetime head-to-head totals and step through your last 30 newly recorded solo and private rounds combined. The highlighted cell is the last move. Shared-device rounds have no replay. Use Tab and Enter or Space to navigate the board and playback.
+- **Cups & rankings:** in four separate profiles or devices, sign in as four different players. The organizer selects Create cup and copies the code before leaving. Three others join within ten minutes. Seats 1–2 and 3–4 play semifinals. Both opponents select Ready to play, then Open cup match. After a series, View bracket returns to the cup. Winners repeat for the final. An abandoned bout can restart from 0–0. The organizer can cancel before completion. Finish within two hours after the fourth seat fills. Membership reveals your username to the other entrants; showing your title count on the signed-in leaderboard is a separate opt-in.
+- **Account recovery:** View profile → Generate recovery codes requires your current password. Keep the five codes offline, then hide them. Anyone holding a valid code can change the password. From Login choose Use recovery code. A successful reset consumes the whole set, clears outstanding links and revokes sessions. Sign in and generate a fresh set. This proves possession, not email or phone ownership.
+
+### Optional trusted Wi-Fi
+
+Use a trusted private network only. The default server stays on loopback. This separate Compose project has its own accounts, volume and cookie. Requires Docker Compose with !override support (2.24.4+), Python 3, OpenSSL 3 and curl. Do not forward ports or publish this server on the internet.
+
+1. Find the host computer’s Wi-Fi IPv4 address in network settings. From the project root run `./scripts/wifi.sh YOUR_PRIVATE_IPV4` with that address. Only that interface publishes TCP 8443. The helper creates a seven-day demo CA and server certificate outside Git, discards the signing key, and prints the CA fingerprint. It does not install trust.
+2. On each participating test device, transfer **only** the printed public ca.pem file using a trusted channel. Verify its SHA-256 fingerprint against the host before trusting it in a dedicated test profile or test device. Never share server.key, install an unverified CA or bypass browser warnings. Remove the temporary trust after testing.
+3. Open the exact HTTPS address printed by the script on all devices, including the host. Use separate synthetic accounts. If unreachable, check that the address is still current and the trusted network permits peer connections. A changed address or expired certificate requires a new run and fingerprint verification.
+4. Stop with `./scripts/wifi.sh YOUR_PRIVATE_IPV4 down`. This keeps the Wi-Fi volume. Remove the test CA from the devices. The regular localhost stack is independent.
+
+For a single-machine TLS check, use `./scripts/wifi.sh 127.0.0.1`, `python3 scripts/check-https.py`, then `./scripts/wifi.sh 127.0.0.1 down`. This registers two synthetic accounts and verifies the certificate and cookie without changing machine trust. It is not a physical Wi-Fi test.
+
+[Stage 10 API](../specs/10-launch-features/api.md) · [Verification evidence](../specs/10-launch-features/tasks.md)
